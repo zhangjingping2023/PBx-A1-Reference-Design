@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>05 · Variant Differences Summary — PBx-A1 Reference Design (EN)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc">
+  <div class="crumbs"><a href="index.html">EN Index</a> &rsaquo; 05 · Variant Differences Summary</div>
+  <h1>Variant Differences — Standard vs Slim</h1>
+  <div class="sub">What is actually different between the two PBx-A1 OEM boards.</div>
+</header>
+
+<nav class="navstrip">
+  <a href="index.html">Index</a>
+  <a href="01_product_overview.html">01 Overview</a>
+  <a href="02_pinout_standard.html">02 Standard</a>
+  <a href="03_pinout_slim.html">03 Slim</a>
+  <a href="04_wiring_example_S100.html">04 Wiring Example</a>
+  <a class="current" href="05_variant_comparison.html">05 Diff Summary</a>
+  <a href="06_workflow_steps.html">06 Steps</a>
+  <a href="07_calibration.html">07 Calibration</a>
+</nav>
+
+<figure style="margin:8px 0 18px;text-align:center">
+  <img src="../uploads/variant a vs variant b.jpg" alt="Standard vs Slim PCBs side-by-side" style="max-width:100%;border:1px solid var(--line);border-radius:8px">
+  <figcaption style="font-size:12px;color:var(--muted);margin-top:6px">Left: Standard (M12 circular metal connectors) · Right: Slim (Molex Micro-Fit + RJ45)</figcaption>
+</figure>
+
+<h2>At a glance</h2>
+<table class="dt">
+<tr><th>Aspect</th><th><span class="pill std">Standard</span></th><th><span class="pill slim">Slim</span></th></tr>
+<tr><td>Sensor fusion core</td><td>xFusion, dual triple-band GNSS, IMU, 2 × GMSL2</td><td>Same</td></tr>
+<tr><td>Mechanical</td><td>180 × 105 × 51 mm, 623 g</td><td><span class="tbd">TBD</span> — reduced footprint</td></tr>
+<tr><td>DC power inlet</td><td>5-pin, paired VCC + paired GND + shield</td><td>3-pin Micro-Fit 3.0 (DC_IN + GND + GND_EARTH), <a href="https://www.molex.com/en-us/products/part-detail/436500300">P/N 43650-0300</a></td></tr>
+<tr><td>COM1 connector</td><td>M12 circular metal connector (specific P/N <span class="tbd">TBD</span>)</td><td>12-pin Micro-Fit 3.0 dual-row, <a href="https://www.molex.com/en-us/products/part-detail/430451200">P/N 43045-1200</a></td></tr>
+<tr><td>COM1 signal set</td><td>UART1 TTL + CAN + GNSS1 PPS + GPIO1–4 (named GPIO1/2/3/4)</td><td>Same signal set (named TP1_GPIO1/2/3/4, otherwise identical)</td></tr>
+<tr><td>COM2 connector</td><td>17-pin M12 circular metal connector</td><td>16-pin Micro-Fit 3.0 dual-row, <a href="https://www.molex.com/en-us/products/part-detail/430451600">P/N 43045-1600</a></td></tr>
+<tr><td>COM2 signal set</td><td>PWR_SW, GNSS2 PPS/EXTINT, GPIO5/6, RS-232; WAKE-UP and RS-485 <em>not</em> brought out (pin 12 reserved, pins 8 &amp; 16 reserved)</td><td>PWR_OFF_SW, GNSS2 PPS/EXTINT, GPIO5/6, RS-232, <strong>RS-485 A/B</strong> (pins 16 &amp; 8), <strong>WAKE-UP</strong> (pin 12). 17th reserved pin removed.</td></tr>
+<tr><td>Ethernet connector</td><td>M12 X-coded (8-pin)</td><td>RJ45 (shielded recommended)</td></tr>
+<tr><td>GNSS antenna ports</td><td>2 × Fakra male</td><td>Same</td></tr>
+<tr><td>GMSL camera ports</td><td>2 × Fakra (Z-coded)</td><td>Same</td></tr>
+<tr><td>Logic level</td><td>3.0 V TTL UART, 3.3 V GPIO</td><td>Same (explicitly named <code>_3V3</code>)</td></tr>
+<tr><td>Power input range</td><td>9–36 V, ~10 W typ</td><td>Same</td></tr>
+<tr><td>Recommended host PSU</td><td>1.5 A @ 10 V (50 % margin)</td><td>Same</td></tr>
+</table>
+
+<h2>COM2 pin-by-pin delta</h2>
+<p>This is where most of the divergence lives. Pins called out below differ in function; everything else is identical.</p>
+<table class="dt">
+<tr><th class="num">Pin</th><th>Wire colour</th><th><span class="pill std">Standard</span></th><th><span class="pill slim">Slim</span></th><th>Action for harness</th></tr>
+<tr><td class="num">8</td><td><span class="wire w-grey">Grey</span></td><td class="sig-rsv">Reserved</td><td class="sig-uart">RS-485_B</td><td>Wire only if you build for Slim and use RS-485</td></tr>
+<tr><td class="num">12</td><td><span class="wire w-red-white">Red/White</span></td><td class="sig-rsv">Reserved</td><td class="sig-ctrl">WAKE-UP</td><td>Wire on Slim if remote-wake is needed; insulate on Standard</td></tr>
+<tr><td class="num">16</td><td><span class="wire w-brown-white">Brown/White</span></td><td class="sig-rsv">Reserved</td><td class="sig-uart">RS-485_A</td><td>Wire only if you build for Slim and use RS-485</td></tr>
+<tr><td class="num">17</td><td><span class="wire w-yellow-white">Yellow/White</span></td><td class="sig-rsv">Reserved</td><td class="nc">Pin does not exist</td><td>Standard-only pin; ignore on Slim</td></tr>
+</table>
+
+<h2>What stays the same</h2>
+<ul>
+  <li>COM1 pinout (signal-by-signal) — only naming style changes.</li>
+  <li>Voltage levels and absolute maximum ratings.</li>
+  <li>GNSS / GMSL antenna interfaces (Fakra) and their bias behaviour.</li>
+  <li>Supported message types (FP_A, FP_B, NMEA, NOV_B, RTCM3) and baud rates.</li>
+  <li>Behaviour of <code>PWR_OFF_SW</code> (LOW = off) and <code>WAKE-UP</code> (rising-edge pulse) — except WAKE-UP is only brought out on Slim's COM2.</li>
+</ul>
+
+<h2>Decision matrix — which variant should the customer pick?</h2>
+<table class="dt">
+<tr><th>Need</th><th>Recommended</th></tr>
+<tr><td>Drop-in replacement for legacy installations using M12 X-coded Ethernet and existing harnesses</td><td><span class="pill std">Standard</span></td></tr>
+<tr><td>RS-485 link to host or peripheral</td><td><span class="pill slim">Slim</span> (Standard does not expose RS-485)</td></tr>
+<tr><td>Remote wake / suspend-resume from host</td><td><span class="pill slim">Slim</span> (WAKE-UP exposed)</td></tr>
+<tr><td>Tightest mechanical envelope</td><td><span class="pill slim">Slim</span> (subject to final mechanicals — <span class="tbd">TBD</span>)</td></tr>
+<tr><td>Standard office / lab patch-cable Ethernet (RJ45)</td><td><span class="pill slim">Slim</span></td></tr>
+<tr><td>Heavy-duty automotive / industrial Ethernet with locking M12</td><td><span class="pill std">Standard</span></td></tr>
+</table>
+
+<footer class="doc">
+  <span><a href="04_wiring_example_S100.html">&larr; Wiring Example</a></span>
+  <span><a href="06_workflow_steps.html">Next: Integration Workflow &rarr;</a></span>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>05 · 变体差异总结 — PBx-A1 Reference Design（中文）</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc">
+  <div class="crumbs"><a href="index.html">中文首页</a> &rsaquo; 05 · 变体差异总结</div>
+  <h1>变体差异 — Standard vs Slim</h1>
+  <div class="sub">两块 PBx-A1 OEM 板到底差在哪。</div>
+</header>
+
+<nav class="navstrip">
+  <a href="index.html">首页</a>
+  <a href="01_product_overview.html">01 概览</a>
+  <a href="02_pinout_standard.html">02 Standard</a>
+  <a href="03_pinout_slim.html">03 Slim</a>
+  <a href="04_wiring_example_S100.html">04 接线示例</a>
+  <a class="current" href="05_variant_comparison.html">05 差异总结</a>
+  <a href="06_workflow_steps.html">06 步骤</a>
+  <a href="07_calibration.html">07 标定</a>
+</nav>
+
+<figure style="margin:8px 0 18px;text-align:center">
+  <img src="../uploads/variant a vs variant b.jpg" alt="Standard 与 Slim 板子并排对比" style="max-width:100%;border:1px solid var(--line);border-radius:8px">
+  <figcaption style="font-size:12px;color:var(--muted);margin-top:6px">左：Standard（M12 圆形金属连接器） · 右：Slim（Molex Micro-Fit + RJ45）</figcaption>
+</figure>
+
+<h2>一览表</h2>
+<table class="dt">
+<tr><th>项</th><th><span class="pill std">Standard</span></th><th><span class="pill slim">Slim</span></th></tr>
+<tr><td>融合内核</td><td>xFusion、双三频 GNSS、IMU、2 × GMSL2</td><td>同上</td></tr>
+<tr><td>机械尺寸</td><td>180 × 105 × 51 mm，623 g</td><td><span class="tbd">TBD</span> — 缩小尺寸</td></tr>
+<tr><td>DC 电源入口</td><td>5-pin，VCC 双拼 + GND 双拼 + 屏蔽</td><td>3-pin Micro-Fit 3.0（DC_IN + GND + GND_EARTH），<a href="https://www.molex.com/en-us/products/part-detail/436500300">P/N 43650-0300</a></td></tr>
+<tr><td>COM1 连接器</td><td>M12 圆形连接器（具体型号 <span class="tbd">TBD</span>）</td><td>12-pin Micro-Fit 3.0 双排，<a href="https://www.molex.com/en-us/products/part-detail/430451200">P/N 43045-1200</a></td></tr>
+<tr><td>COM1 信号集</td><td>UART1 TTL + CAN + GNSS1 PPS + GPIO1–4（命名 GPIO1/2/3/4）</td><td>同样的信号集（命名 TP1_GPIO1/2/3/4，其余一致）</td></tr>
+<tr><td>COM2 连接器</td><td>17-pin M12 圆形连接器</td><td>16-pin Micro-Fit 3.0 双排，<a href="https://www.molex.com/en-us/products/part-detail/430451600">P/N 43045-1600</a></td></tr>
+<tr><td>COM2 信号集</td><td>PWR_SW、GNSS2 PPS/EXTINT、GPIO5/6、RS-232；<em>不引出</em> WAKE-UP 与 RS-485（pin 12 / 8 / 16 均为预留）</td><td>PWR_OFF_SW、GNSS2 PPS/EXTINT、GPIO5/6、RS-232、<strong>RS-485 A/B</strong>（pin 16 / 8）、<strong>WAKE-UP</strong>（pin 12）。Standard 上的第 17 预留 pin 去掉。</td></tr>
+<tr><td>以太网连接器</td><td>M12 X-coded（8-pin）</td><td>RJ45（建议屏蔽型）</td></tr>
+<tr><td>GNSS 天线口</td><td>2 × Fakra 公头</td><td>同上</td></tr>
+<tr><td>GMSL 相机口</td><td>2 × Fakra（Z-coded）</td><td>同上</td></tr>
+<tr><td>逻辑电平</td><td>UART 3.0 V TTL，GPIO 3.3 V</td><td>同上（命名显式带 <code>_3V3</code>）</td></tr>
+<tr><td>电源输入范围</td><td>9–36 V，~10 W 典型</td><td>同上</td></tr>
+<tr><td>推荐主机电源</td><td>1.5 A @ 10 V（50% 余量）</td><td>同上</td></tr>
+</table>
+
+<h2>COM2 引脚级差异</h2>
+<p>大部分差异都在 COM2。下表列出的引脚功能不一样，其余完全相同。</p>
+<table class="dt">
+<tr><th class="num">Pin</th><th>线色</th><th><span class="pill std">Standard</span></th><th><span class="pill slim">Slim</span></th><th>线束建议</th></tr>
+<tr><td class="num">8</td><td><span class="wire w-grey">灰</span></td><td class="sig-rsv">预留</td><td class="sig-uart">RS-485_B</td><td>Slim 且用 RS-485 时才接</td></tr>
+<tr><td class="num">12</td><td><span class="wire w-red-white">红/白</span></td><td class="sig-rsv">预留</td><td class="sig-ctrl">WAKE-UP</td><td>Slim 需要远程唤醒时接；Standard 上绝缘</td></tr>
+<tr><td class="num">16</td><td><span class="wire w-brown-white">棕/白</span></td><td class="sig-rsv">预留</td><td class="sig-uart">RS-485_A</td><td>Slim 且用 RS-485 时才接</td></tr>
+<tr><td class="num">17</td><td><span class="wire w-yellow-white">黄/白</span></td><td class="sig-rsv">预留</td><td class="nc">该 pin 不存在</td><td>Standard 才有；Slim 上忽略</td></tr>
+</table>
+
+<h2>不变的部分</h2>
+<ul>
+  <li>COM1 引脚级一致（仅命名风格不同）。</li>
+  <li>电平和绝对最大额定值一致。</li>
+  <li>GNSS / GMSL 天线接口（Fakra）与偏置行为一致。</li>
+  <li>支持的消息类型（FP_A、FP_B、NMEA、NOV_B、RTCM3）和波特率范围一致。</li>
+  <li><code>PWR_OFF_SW</code>（LOW=关）与 <code>WAKE-UP</code>（上升沿脉冲）行为一致 — 但 WAKE-UP 仅 Slim 的 COM2 引出。</li>
+</ul>
+
+<h2>选型决策矩阵</h2>
+<table class="dt">
+<tr><th>需求</th><th>建议</th></tr>
+<tr><td>替换已有部署，沿用 M12 X-coded 以太网与既有线束</td><td><span class="pill std">Standard</span></td></tr>
+<tr><td>主机或外设需要 RS-485</td><td><span class="pill slim">Slim</span>（Standard 不引出 RS-485）</td></tr>
+<tr><td>需要远程唤醒 / 主机控制挂起-恢复</td><td><span class="pill slim">Slim</span>（引出 WAKE-UP）</td></tr>
+<tr><td>追求最紧凑机械尺寸</td><td><span class="pill slim">Slim</span>（最终机械 <span class="tbd">TBD</span>）</td></tr>
+<tr><td>办公 / 实验室级别 RJ45 网络</td><td><span class="pill slim">Slim</span></td></tr>
+<tr><td>车规 / 工业级、带锁紧的 M12 以太网</td><td><span class="pill std">Standard</span></td></tr>
+</table>
+
+<footer class="doc">
+  <span><a href="04_wiring_example_S100.html">&larr; 接线示例</a></span>
+  <span><a href="06_workflow_steps.html">下一页：集成步骤 &rarr;</a></span>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>07 · 标定 — PBx-A1 Reference Design（中文）</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+/* interactive self-check styles */
+#self-check .cl-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:14px 0 18px;padding:12px 14px;background:#f1f7fb;border:1px solid #d8e6f1;border-radius:10px}
+#self-check .cl-snlabel{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#345}
+#self-check #cl-sn{padding:5px 9px;border:1px solid #cfd9e2;border-radius:6px;font:13px/1.3 -apple-system,Segoe UI,Roboto,Menlo,Consolas,monospace;min-width:160px}
+#self-check .cl-progress-pill{background:#0d8a5d;color:#fff;padding:5px 12px;border-radius:999px;font:600 12px/1 -apple-system,Segoe UI,Roboto,PingFang SC,Microsoft YaHei,sans-serif}
+#self-check .cl-reset,#self-check .cl-print{background:#fff;border:1px solid #b8c5d2;color:#456;padding:5px 12px;border-radius:6px;font:600 12px/1 -apple-system,Segoe UI,Roboto,PingFang SC,Microsoft YaHei,sans-serif;cursor:pointer}
+#self-check .cl-reset:hover,#self-check .cl-print:hover{background:#eaf0f5}
+#self-check table.dt tr td.cl-cell{width:42px;text-align:center;vertical-align:middle;padding:8px 6px}
+#self-check input.cl-cb{width:18px;height:18px;cursor:pointer;accent-color:#0d8a5d;margin:0;vertical-align:middle}
+#self-check tr.cl-done td{color:#9aa4ad}
+#self-check tr.cl-done td:nth-child(2){text-decoration:line-through;text-decoration-color:#9aa4ad}
+#self-check tr.cl-done td.cl-cell{text-decoration:none}
+#self-check tr.cl-done td strong,#self-check tr.cl-done td code,#self-check tr.cl-done td em{color:#aab2ba}
+@media print{
+  #self-check .cl-bar,#self-check .cl-reset,#self-check .cl-print{display:none}
+  #self-check input.cl-cb{transform:scale(1.2);accent-color:#000}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc">
+  <div class="crumbs"><a href="index.html">中文首页</a> &rsaquo; 07 · 标定</div>
+  <h1>传感器标定 — 外参、坐标系与 YAML 工作流</h1>
+  <div class="sub">本页给客户讲清楚 PBx-A1 标定的工作方法 — CAD 量外参 → 锁坐标系 → 写 Fixposition YAML → 进 PBx → 一并出 URDF。本页含<strong>两个完整工程案例</strong>：① MP001 mower 全集成走查（PBX SN xf-a0e400），② 紧凑型 rugged box（PBX SN xf-a0dbd8），演示 minimum-delta YAML 套路。所有素材底部一键打包下载。</div>
+</header>
+
+<nav class="navstrip">
+  <a href="index.html">首页</a>
+  <a href="01_product_overview.html">01 概览</a>
+  <a href="02_pinout_standard.html">02 Standard</a>
+  <a href="03_pinout_slim.html">03 Slim</a>
+  <a href="04_wiring_example_S100.html">04 接线示例</a>
+  <a href="05_variant_comparison.html">05 差异总结</a>
+  <a href="06_workflow_steps.html">06 步骤</a>
+  <a class="current" href="07_calibration.html">07 标定</a>
+</nav>
+
+<h2>动手量之前 — 先想清楚传感器布局</h2>
+<div class="callout">
+  <strong>布局建议（不强求） — 传感器堆得越近，标定越简单、自标定收敛越快、最终精度越高</strong>
+  <p style="margin:8px 0 4px">PBx-A1 后端在原始观测层做紧耦合融合，融合误差预算<strong>直接</strong>受臂长（sensor 到 sensor）以及臂长测量精度影响。布局上如果有选择权，按以下来：</p>
+  <ul class="note-list">
+    <li><strong>IMU、相机、LiDAR 共一个刚性簇。</strong>拧死在同一块金属结构件上，中间不要加柔性件 / 减震件。"刚性耦合"的工程定义 ≈ 整个簇的一阶固有频率 &gt; 200 Hz，使其在常规整车振动下不变形。</li>
+    <li><strong>IMU ↔ 每个相机中心 ≤ 30 cm</strong>，理想 &lt; 15 cm。臂长越短，自标定后端需要解耦的"旋转 × 平移"耦合越少，收敛公里数越少。</li>
+    <li><strong>IMU ↔ LiDAR ≤ 50 cm，且尽量与 IMU 共一个水平面</strong>（Z 接近）。共平面意味着 IMU 的重力耦合零偏漂移不会沿 z 轴串到 LiDAR — 这是肉眼最难看出来的残差。</li>
+    <li><strong>IMU 与相机 / LiDAR 之间不要放减震 / 隔振结构。</strong>受力时变形不同步，刚体假设就破了 — 整个 YAML 里所有外参都建立在这个假设上。</li>
+    <li><strong>GNSS 双天线的机械基线 ≥ 1 m</strong> — 这是<em>反过来</em>的一项，GNSS 天线越远越好，做 sub-degree 朝向；想要 sub-0.05° 朝向，目标基线做到 4 m。</li>
+  </ul>
+  <p style="margin:6px 0 0"><strong>没有选择权的话</strong>：板子装在底盘任意位置都行 — CAD 量好 + Fixposition 路跑自标定能补齐臂长。但如果你能把 IMU + 相机 + LiDAR 三件套捏成一个紧凑刚性簇，<strong>标定工作量直接降一个数量级</strong>，最终收敛残差也会同步小一档。</p>
+</div>
+
+<h2>四类标定外参</h2>
+<table class="dt">
+<tr><th>类别</th><th>要标的对象</th><th>方法</th><th>谁出</th></tr>
+<tr><td><strong>IMU1 ↔ 各传感器</strong>（cam1 / cam2 / LiDAR / Fisheye / ...）</td><td>每个传感器相对 IMU1 的 SE(3)（rotation + translation）和时间偏移 dt。</td><td>CAD 量初值 → Fixposition 后端自标定收敛（见下方"自标定"章节）。</td><td>客户给 CAD 初值 + YAML；Fixposition 在线 refine。</td></tr>
+<tr><td><strong>GNSS 天线</strong></td><td>每根天线相位中心相对 IMU1 的位置。</td><td>CAD 量 + <strong>物理复测到 mm</strong>。基线 ≥ 1 m，4 m 基线获 &lt; 0.05° 朝向。</td><td>客户自测，写进 PBx web 界面或 YAML。</td></tr>
+<tr><td><strong>轮速里程</strong></td><td>驱动轮中心相对 IMU1 的位置 + 等效轮半径。</td><td>CAD 量 + 闭环行驶 auto-tune 半径。</td><td>客户填进 web 界面或 YAML。</td></tr>
+<tr><td><strong>IMU1 ↔ IMU2</strong></td><td>板内固定，工厂出厂值。</td><td>不用客户标 — Fixposition 按 SN 出。</td><td>Fixposition 提供。</td></tr>
+<tr><td><strong>相机内参</strong>（k / d / res）</td><td>每路 GMSL2 相机的 pinhole / equidistant 模型。</td><td>相机厂家提供；和 Fixposition 联调时按 SN 配对。</td><td>相机厂家（如森云）→ 直接覆盖 YAML 的 <code>cameras.CAMn.k/d</code>。<strong>dt 数值由 Fixposition 锁定，不要改。</strong></td></tr>
+</table>
+
+<h2>整体工作流（按这个顺序走）</h2>
+<figure class="connector-fig">
+  <object type="image/svg+xml" data="../assets/calibration/workflow.svg" aria-label="标定工作流" style="width:100%;max-width:1200px"></object>
+</figure>
+<div class="callout">
+  <strong>说明 — 案例 SN，但数据是真的</strong>
+  下面所有 YAML / URDF / CAD 视图 / mm 数 / 4.87° 倾角 / IMU1↔CAM/IMU2 的 phi/pos / nominal→actual 转换公式都<strong>取自真实工程平台（Pandag mower MP001），数值是经过验证的对的</strong>，可以直接作为方法 + 数值参考。
+  <ul class="note-list">
+    <li>唯一是占位的：PBx 序列号 <code>xf-a0e400</code> 和 build tag <code>MP001</code> — <strong>换成你自己 PBx 板上实际印的 SN</strong>（板面 sticker / web UI 的 <code>metadata.uid</code>）即可。</li>
+    <li>你做自己机器人时把 (x, y, z) / 板装倾角换成你 CAD 里实际量到的，按本案给出的 nominal→actual 公式重算 actual 那一栏。结构和方法照搬即可。</li>
+    <li>dt 数值（IMU↔CAM 时间偏移）<strong>不要自己改，按相机 + PBX 配对从 Fixposition 拿</strong>。</li>
+  </ul>
+</div>
+
+<h3>① 客户在 CAD 里量每个 sensor 相对 IMU1 的外参</h3>
+<p>所有外参以 <strong>IMU1 body 坐标系</strong>为参考（PBx 板上的主 IMU 芯片位置即原点）。在你们的整车 / 整机 CAD 模型里直接量出每个 sensor 安装点的 (x, y, z) 距离与姿态。这一步的初值精度决定了 Fixposition 后端自标定能否收敛 — 平移给到 cm 级即可，朝向不要差太多。</p>
+
+<h3>② 在量之前一定要先把坐标系搞清楚</h3>
+<p>左手系 / 右手系、车体 FLU vs IMU body、是否带板子安装倾角、PPS 是否朝向 ENU0 — 这些<strong>先在白板上画清楚再量，不要边量边推</strong>。Fixposition 的 PBX solution box 文档里有完整的坐标约定说明 — 见下方下载的 <code>PBx-A1_Quick_Start_Guide.html</code>。本案 Pandag MP001 平台的约定示例：</p>
+<figure class="connector-fig">
+  <img src="../uploads/PBX-A1.jpg" alt="PBx-A1 产品照 — 顶盖红色 X reference 标记 + 底部 X/Y/Z 坐标轴标识" style="max-width:100%;width:100%">
+  <figcaption><strong>PBx-A1 坐标系参考点</strong> — 顶盖上印的红色 X 是 reference point；底部连接器面靠上沿有一个小的 X/Y/Z 三轴标识，朝向就是 IMU body 坐标系的实际方向。带 IMU axis 标注的 STEP 文件可直接 import CAD 校对 — 见 README 顶部 STEP 下载。</figcaption>
+</figure>
+
+<figure class="connector-fig">
+  <img src="../uploads/calibration_example/softbank_fig15_velocity_centre_offset.png" alt="整车 VRTK 偏移示意（前视 + 侧视）" style="max-width:100%;width:100%">
+  <figcaption><strong>整车坐标 → VRTK 偏移</strong>（Softbank quick start 截图）— 蓝色虚线圈出的 VRTK 点和车体几何中心 / 速度中心的相对位置。前视 Y=-0.2 m，侧视 X=-2.4 m / Z=-0.5 m — 这些就是你 CAD 里要量的数。</figcaption>
+</figure>
+
+<figure class="connector-fig">
+  <img src="../uploads/calibration_example/oem_board_install_photo.png" alt="真实 OEM 板集成 — IMU 位置在板上用红框标出" style="max-width:100%;width:100%">
+  <figcaption><strong>真实 OEM 板装机内</strong> — PBx 板装在机器人胸腔里，IMU 芯片位置（红框 "imu" 标注）就是后面所有外参的 origin。和你在 CAD 里看到的 STEP 模型上的 IMU 标记一一对应。</figcaption>
+</figure>
+
+<h3>③ 量完之后注意倾角，不能只看 norm 数值</h3>
+<p>很多人只量距离 norm 就完事，结果忽略了 PBx 板在装上车之后的安装倾角。本案 MP001 板子前高后低翘了 <strong>4.87°</strong>，所有 nominal（车体坐标）数都得绕 IMU_X 轴做一次 Rx(+0.0850 rad) 转换后才能写进 YAML。</p>
+<p><strong>全部 7 个 sensor 的 nominal → actual 转换表</strong>（食铁兽 MP001 平台，单位 mm）— 公式：<code>y' = 0.9964·y + 0.0849·z</code>，<code>z' = −0.0849·y + 0.9964·z</code>，<code>x' = x</code>（X 是旋转轴，不变）。</p>
+<table class="dt" style="font-size:13px">
+<tr>
+  <th>sensor</th>
+  <th>nominal (x, y, z)</th>
+  <th>y' 计算</th>
+  <th>z' 计算</th>
+  <th>actual (x, y, z)</th>
+</tr>
+<tr>
+  <td>GNSS1（车右）</td>
+  <td>( 209.76,  192.44,  127.28)</td>
+  <td>191.75 + 10.81 = <strong>202.56</strong></td>
+  <td>−16.34 + 126.82 = <strong>110.48</strong></td>
+  <td>( 209.76,  202.56,  110.48)</td>
+</tr>
+<tr>
+  <td>GNSS2（车左）</td>
+  <td>(−191.24,  192.44,  127.28)</td>
+  <td>191.75 + 10.81 = <strong>202.56</strong></td>
+  <td>−16.34 + 126.82 = <strong>110.48</strong></td>
+  <td>(−191.24,  202.56,  110.48)</td>
+</tr>
+<tr>
+  <td>CAM1（右目）</td>
+  <td>(  91.76,  756.14,  139.19)</td>
+  <td>753.42 + 11.82 = <strong>765.24</strong></td>
+  <td>−64.20 + 138.69 = <strong>74.50</strong></td>
+  <td>(  91.76,  765.24,   74.50)</td>
+</tr>
+<tr>
+  <td>CAM2（左目）</td>
+  <td>( −73.24,  756.14,  139.19)</td>
+  <td>753.42 + 11.82 = <strong>765.24</strong></td>
+  <td>−64.20 + 138.69 = <strong>74.50</strong></td>
+  <td>( −73.24,  765.24,   74.50)</td>
+</tr>
+<tr>
+  <td>LiDAR</td>
+  <td>(   9.26,  698.93,  186.47)</td>
+  <td>696.41 + 15.83 = <strong>712.25</strong></td>
+  <td>−59.34 + 185.80 = <strong>126.46</strong></td>
+  <td>(   9.26,  712.25,  126.46)</td>
+</tr>
+<tr>
+  <td>FISHEYE（车尾）</td>
+  <td>(   9.26, −106.73,   46.83)</td>
+  <td>−106.34 + 3.98 = <strong>−102.37</strong></td>
+  <td>9.06 + 46.66 = <strong>55.72</strong></td>
+  <td>(   9.26, −102.37,   55.72)</td>
+</tr>
+<tr>
+  <td>WS_CENTER（前轴中点）</td>
+  <td>(   9.26,  839.15, −164.27)</td>
+  <td>836.13 + (−13.94) = <strong>822.19</strong></td>
+  <td>−71.24 + (−163.68) = <strong>−234.92</strong></td>
+  <td>(   9.26,  822.19, −234.92)</td>
+</tr>
+</table>
+<p style="margin-top:8px"><strong>几何自检</strong> — GNSS 基线 209.76 − (−191.24) = 401.00 mm ✓ · 双目基线 91.76 − (−73.24) = 165.00 mm ✓ · 所有 sensor 的 X 都没变（绕 IMU_X 旋转）✓。Python 验算一行：<code>import math; c,s = math.cos(math.radians(4.87)), math.sin(math.radians(4.87)); n2a = lambda x,y,z:(x, c*y+s*z, -s*y+c*z)</code>。</p>
+<div class="pcb-preview">
+  <figure>
+    <img src="../uploads/calibration_example/cad_right_view.jpg" alt="MP001 右视图 — 4.87° 安装倾角可见">
+    <figcaption>右视图 — PBx 板（中间小盒）相对车体 +4.87° 安装倾角清晰可见；前后轮直径不同。</figcaption>
+  </figure>
+  <figure>
+    <img src="../uploads/calibration_example/cad_bottom_view.jpg" alt="MP001 仰视图 — GNSS 双天线 401 mm 基线、双目 165 mm 基线">
+    <figcaption>仰视图 — GNSS 双天线基线 401 mm (209.76 + 191.24)；双目相机基线 165 mm (91.76 + 73.24)；几何自检与 YAML 对得上。</figcaption>
+  </figure>
+</div>
+
+<h3>④ 把外参 + 内参写成 Fixposition YAML</h3>
+<p>这一份 YAML 是和 Fixposition 沟通的<strong>唯一接口</strong> — 你给到的就是这个，PBx 读的也是这个。Schema 是 Fixposition 的 OEM standard yaml v2。核心字段：</p>
+<figure class="connector-fig">
+  <object type="image/svg+xml" data="../assets/calibration/yaml_panel.svg" aria-label="Fixposition YAML 示例文件" style="width:100%;max-width:1200px"></object>
+  <figcaption>核心 YAML 结构 — 完整文件请见下方"参考文件下载"。</figcaption>
+</figure>
+
+<h3>⑤ YAML 解决的是 IMU1 / IMU2 / CAM1 / CAM2 外参 + 相机内参</h3>
+<p>注意三件事：</p>
+<ul>
+  <li><strong>内参从相机厂家拿</strong>（焦距 k、畸变 d、分辨率 res）。本案是森云，YAML 注释里写了 "<em>实际数据需要食铁兽找森云获取</em>"。直接覆盖 <code>cameras.CAMn.k/d/res</code>，其它字段别动。</li>
+  <li><strong>dt 数值由 Fixposition 锁定</strong> — 和 Fixposition 合作时，指定设备 + 指定相机的 dt 是不变的，<u>不要自己改</u>，从 Fixposition 拿。</li>
+  <li><strong>YAML 里 IMU1 / IMU2 / CAM1 / CAM2 四个外参</strong>都在 <code>tfs:</code> 块下，每个有 <code>ref / obj / dt / se3 (phi + pos)</code> 四件套。</li>
+</ul>
+
+<h3>⑥ 板卡集成：从 IMU1 开始量，VRTK → IMU1 填 0</h3>
+<p>如果你做的是<strong>板卡级集成</strong>（OEM 板直接装客户机壳，不是整套 PBx 盒）— 强烈建议把 <code>IMU1__VRTK</code> 显式设为全 0：</p>
+<figure class="connector-fig">
+  <object type="image/svg+xml" data="../assets/calibration/frame_tree.svg" aria-label="Frame tree — IMU1 ≡ VRTK 零基线" style="width:100%;max-width:1200px"></object>
+  <figcaption>板卡集成的 frame tree — IMU1 ≡ VRTK ≡ PBX 原点，所有外参从 IMU1 一根拉出。</figcaption>
+</figure>
+<p>这样做：</p>
+<ul>
+  <li>✅ <strong>PBX 原点 ≡ IMU1 芯片位置 ≡ VRTK 参考点</strong> — 三者完全重合</li>
+  <li>✅ 后面填任何外参，直接量"IMU1 → 目标 sensor"的距离 / 姿态就行</li>
+  <li>✅ FP UI 的 POI、wheelspeed translation/rotation 也都填到 IMU1 即可</li>
+  <li>✅ URDF 的 vrtk_link → sensor 用同一套数</li>
+  <li>❌ 不需要再叠加 IMU1↔VRTK 那个出厂偏移（板内 IMU 芯片相对 silkscreen 标定点的 ~12.4 / 43.8 / 35.5 mm）— 直接吸收进零基线，后续不再单独维护</li>
+</ul>
+
+<h3>⑦ IMU2 是 candidate 状态，外参 Fixposition 出</h3>
+<p>PBx 板上其实有 IMU1 + IMU2 两颗芯片，IMU2 是为以后的 <em>array-of-IMUs</em> 算法预留。<strong>现在 IMU2 处于 candidate 状态，不参与解算</strong>。<code>T_IMU1↔IMU2</code> 是板内固定关系（按 PBX SN 出厂值），<u>Fixposition 直接提供</u> — 客户不用自己量、不用自己标。本案的级联示例：</p>
+<pre style="background:var(--code-bg);padding:12px;border-radius:6px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow:auto"># T_IMU2_CAM1 = inv(T_IMU1_IMU2) · T_IMU1_CAM1
+# T_IMU1_IMU2 板内固定 (SN xf-a0e400)：
+#   t ≈ (+0.04594, +0.06562, -0.00803) m
+#   R ≈ 绕 (1,-1,0)/√2 转 π</pre>
+
+<h3>⑧ 自标定：相机内参 + cam-to-IMU 朝向 自动收敛 <span class="tbd">完整自标定（含平移）TBD 上线</span></h3>
+<p>Fixposition 后端在路跑中能<strong>自动收敛</strong>相机的<strong>内参</strong>（principal point / 焦距 / 畸变）和相机相对 IMU 的<strong>朝向（rotation）</strong>。客户给出合理的 CAD 初值，开几公里就到位。</p>
+<table class="dt">
+<tr><th>类型</th><th>当前自标定能力</th><th>客户要给的</th></tr>
+<tr><td>相机内参（k / d / res）</td><td>✓ 自标定</td><td>厂家提供的初值（如森云）</td></tr>
+<tr><td>cam-to-IMU 朝向 (rotation)</td><td>✓ 自标定</td><td>CAD 初值（别差离谱即可，90°/0° 别搞反）</td></tr>
+<tr><td>cam-to-IMU 平移 (translation)</td><td>✗ 暂不能（TBD）</td><td>CAD 量到 cm 级 — 这个数会一直锁定</td></tr>
+<tr><td>双目基线</td><td>✗ 暂不能（TBD）</td><td>支架几何 + CAD 量</td></tr>
+</table>
+<p style="margin-top:8px">所以"标得粗糙也没事"指的是<strong>朝向</strong>那一档 — 平移仍然要 CAD 给到位。完整自标定（含平移）<strong>预计 TBD 正式上线</strong>。</p>
+<div class="callout">
+  <strong>验证流程 — 自标定收敛检查</strong>
+  <ol class="note-list" style="margin:6px 0;padding-left:22px">
+    <li>把车 / 机器人开到 <strong>RTK fixed</strong> 的环境（开阔天空、RTK 校正稳定）。</li>
+    <li>多跑一段时间 — 几公里到十几公里量级，激发各种运动（直行、转弯、加减速、起停）。</li>
+    <li>检查 PBx 输出的外参字段是否收敛到与 CAD 初值一致、且不再大幅变化。</li>
+    <li>收敛后导出最终 YAML 归档；后续上量产线就锁这套数。</li>
+  </ol>
+</div>
+<figure class="connector-fig">
+  <img src="../uploads/calibration_example/townhall_camera_autocal.png" alt="相机自标定能力 — 可标 / 暂不可标" style="max-width:100%;width:100%">
+  <figcaption><strong>相机自标定能力一览</strong> — 内参（principal point / 焦距 / 畸变）和相机相对 IMU 的朝向已能自标，平移 / 双目基线暂时仍需 CAD 给初值。轨迹图体现自标后的紧耦合 fusion 效果。</figcaption>
+</figure>
+<figure class="connector-fig">
+  <img src="../uploads/calibration_example/townhall_gnss_fusion_improvements.png" alt="GNSS + tight-coupling fusion 改进对比" style="max-width:100%;width:100%">
+  <figcaption><strong>RTK 引擎改进 + tight-coupling fusion 在城市峡谷场景的 before / now 轨迹对比</strong> — ~6 s 首次 fix、&gt; 99% fix 率，自标定与 fusion 改进的联动效果。</figcaption>
+</figure>
+<p>详见随附的 <code>fixposition_autocal_townhall_2026_05.pdf</code> — 里面有完整的自标定收敛曲线、典型工况、当前限制，<strong>自标定能力预计于 TBD 正式上线</strong>。</p>
+
+<h3>⑨ 天线外参 + 轮速里程 — web 界面或 YAML 都可</h3>
+<p>这两个外参既能写进 YAML，也能在 PBx 的 web 后台直接填。生产线选哪个看你流程方便。</p>
+
+<h3>⑩ 天线外参很重要 — mm 级 + 物理复测</h3>
+<p>GNSS 天线相位中心位置对 RTK 精度<strong>直接敏感</strong>。CAD 量完之后必须<strong>再物理测一遍</strong>校对 — 卷尺 / 卡尺 / CMM 看精度需求选。本案 GNSS 基线自检：209.76 + 191.24 = 401.00 mm ✓。</p>
+<div class="callout warn">
+  <strong>客户们 — 这一步必须自己当心</strong>
+  很多厂家生产一致性不高，CAD 上的标称值和实物会差几个 mm。GNSS 几个 mm 对应朝向几十毫度，RTK 不收敛常常就是这里出问题。<strong>能量就量，能复算就复算</strong>。
+</div>
+
+<h3>⑪ 全部参数也可以通过 PBx API 配置 — 适合产线自动化</h3>
+<p>Web 后台手填只适合调试；上量产线一定走 API。Fixposition 的 PBx 提供 HTTP / gRPC 接口写 YAML 与触发标定动作，可以接到客户的 EOL 自动化测试栈上。</p>
+
+<h3>⑫ 生成自己机器人的 URDF</h3>
+<p>做机器人都会对自己关键 link 建 URDF — 这是必须的。基于上面这套 YAML 直接派生出 URDF / xacro 即可，把 <code>vrtk_link</code> 当成挂载入口。本案 MP001 的关键 transform：</p>
+<figure class="connector-fig">
+  <object type="image/svg+xml" data="../assets/calibration/urdf_panel.svg" aria-label="URDF / xacro 示例文件" style="width:100%;max-width:1200px"></object>
+  <figcaption>核心 URDF 结构 — <code>vrtk_link → base_link</code> 6-DOF 是关键 joint；完整文件见下方"参考文件下载"。</figcaption>
+</figure>
+<p>双目相机的 <code>FP_CAM1 / FP_CAM2</code> 由 FP 驱动按 YAML 自动 publish，URDF 里<strong>不要再 declare</strong>相机或 <code>_optical</code> 子 frame，会冲突。</p>
+
+<h2>本页的边界 + 给系统集成的一段经验</h2>
+<div class="callout warn">
+  <strong>本页覆盖的只是 Fixposition PBx OEM 板自身的集成</strong>
+  PBx 板上的 IMU1 / IMU2 / CAM1 / CAM2 / GNSS 这套已经由 Fixposition 把脏活干掉了 — 你只要把 CAD 外参填好就行。
+</div>
+<div class="callout bad">
+  <strong>但是如果你给客户搭建整个传感器架构 — 这才是真正的活</strong>
+  <ul class="note-list">
+    <li>整车 / 整机上不止 PBx 这一组传感器。LiDAR、毫米波雷达、超声、IMU 群、轮速、舵向、其它相机阵列 — <strong>每一个都要把坐标系搞清楚</strong>，不能赖到一起。</li>
+    <li>每个传感器都要<strong>认真标外参</strong>，能 mm 量就 mm 量，该 CMM 就 CMM，该靶标采集就采集 — 这一步偷工，客户产线会还回来。</li>
+    <li>更关键的是 <strong>对时结构</strong> — 谁是时间主、谁跟谁、PPS / PTP / NTP / 硬件触发 / 软件时戳 — 这套要画到一张图上，能审计。</li>
+    <li>客户对你"靠不靠谱"的判断，多半是看你这部分干得细不细。把外参 + 对时拿出来明明白白讲清楚，客户立刻就服。</li>
+  </ul>
+  <strong>一句行话压底</strong>：大部分 fusion 没做好，最后死在两件事 — <em>对时</em>和<em>外参标定</em>。算法都是后话。
+</div>
+
+<h2 id="ruggedbox-example">Worked Example 2 · 紧凑型 rugged box（PBX SN <code>xf-a0dbd8</code>）</h2>
+<p>第二个工程案例 — 一个有意做小的紧凑平台：PBx-A1 + GMSL2 双目集成在一个密封外壳里。本案的<strong>定位是 minimum-delta YAML</strong>：相对刚出炉的自标定 YAML，只有 IMU↔相机的<em>平移</em>需要客户改 — 因为这是后端目前唯一还不能自标的环节。落地任何客户平台时的标准动作就是这个 — <em>动得越少越好</em>。</p>
+
+<figure class="connector-fig">
+  <img src="../uploads/calibration_example2/ruggedbox_frame.png" alt="Rugged box CAD — 俯视图相机基线前后 128.56 mm、左右 ±89.68 mm；侧视图相机距 PBx 顶面 23.5 mm" style="max-width:100%;width:100%">
+  <figcaption><strong>Rugged box CAD 简图</strong> — 俯视：相机基线 IMU 前方 128.56 mm，左右 ±89.68 mm；侧视：双目头距 PBx 顶面 23.5 mm。</figcaption>
+</figure>
+
+<h3>Minimum-delta YAML + VRTK→IMU1 坐标变换</h3>
+<p>FAE 在 CAD 里量相机位置时，自然落在 <strong>VRTK 坐标系</strong>（车体 / 底盘坐标系）下；但 YAML 要的是 <strong>IMU1 body 坐标系</strong>下的值。本案 <code>IMU1↔VRTK.phi = [0,0,0]</code>，所以变换只是一个平移加法：</p>
+<p style="text-align:center;font:14px/1.5 Menlo,Consolas,monospace;background:#f4f7fa;padding:10px;border-radius:6px">IMU1→CAM<sub>n</sub> = IMU1→VRTK + VRTK→CAM<sub>n</sub></p>
+
+<p>本案只把 <strong>IMU1↔CAM1 和 IMU1↔CAM2 的<em>平移</em></strong>按 rugged box CAD 重新锁死。其它字段（内参、朝向 phi、dt 时偏、底盘 VRTK 偏移、板内 IMU2↔CAM1 级联）全部沿用 <code>xf-a0dbd8</code> 源 YAML：</p>
+
+<pre style="background:#1e2530;color:#e8eaed;padding:14px 16px;border-radius:8px;overflow-x:auto;font:12.5px/1.55 Menlo,Consolas,monospace"><code># --- FAE 在 VRTK 坐标系下量的 -----------------------------------------
+VRTK -> CAM1  =  (+128.56, +89.68, +23.5)  mm    # CAM1 在 VRTK 的 +y 侧
+VRTK -> CAM2  =  (+128.56, -89.68, +23.5)  mm    # CAM2 在 VRTK 的 -y 侧
+IMU1 -> VRTK  =  (-12.4,   +43.8,  +35.5)  mm    # 沿用源 YAML (phi=0)
+
+# --- 转换到 IMU1 坐标系（phi=0，加法即可）-----------------------------
+IMU1 -> CAM1  =  IMU1->VRTK + VRTK->CAM1  =  (+116.16, +133.48, +59.00) mm
+IMU1 -> CAM2  =  IMU1->VRTK + VRTK->CAM2  =  (+116.16,  -45.88, +59.00) mm
+
+# --- 写进 YAML 的就是这两组（IMU1 坐标系，单位 m） --------------------
+IMU1__CAM1.pos:  [ 0.11616,  0.13348,  0.0590 ]
+IMU1__CAM2.pos:  [ 0.11616, -0.04588,  0.0590 ]
+
+# --- 其它字段全部沿用 xf-a0dbd8 源 YAML --------------------------------
+#   metadata.uid          = xf-a0dbd8                       （这块 PBx 的 SN）
+#   cameras.CAM*.k/d/res                                    （内参，自标定输出）
+#   tfs.IMU1__CAM*.phi                                      （朝向 Euler，自标定）
+#   tfs.IMU*__*.dt                                          （按相机 × PBX 配对锁定）
+#   tfs.IMU1__VRTK.pos    = [-0.0124, 0.0438, 0.0355]       （底盘偏移）
+#   tfs.IMU2__CAM1                                          （板内级联）
+</code></pre>
+
+<div class="callout">
+  <strong>几何自检</strong>
+  <ul class="note-list">
+    <li><strong>双目基线在变换前后不变</strong>：|0.13348 − (−0.04588)| = <strong>179.36 mm</strong>，等于 VRTK 系里 |+89.68 − (−89.68)|。纯平移不改相对几何 — 这是 VRTK→IMU1 变换有没有算错的第一个验证。</li>
+    <li><strong>与源 YAML 对照</strong>：源（刚跑完自标定）给出 CAM1 ≈ (0.12036, 0.13826, 0.01352)、CAM2 ≈ (0.12042, −0.04202, 0.01290) — 与我们 CAD 锁定的数值<strong>每个轴差异都在 ~5 mm 内</strong>。自标定和 CAD 互相印证，是能拿到的最强证据。</li>
+    <li><strong>紧凑臂长</strong>（IMU↔相机中心 ≈ 140–190 mm）— 旋转 × 平移耦合小，自标定易解耦、残差低。与上面 MP001 的 ≈ 760 mm 臂长形成两个极端 — 越紧凑越好标。</li>
+    <li>CAD 上 rugged box 没显示安装倾角；如果后期在底盘上加倾斜安装，<em>在 VRTK→IMU1 之后</em>再按步骤 ③ 给出的 Rx 公式重算。</li>
+  </ul>
+</div>
+
+<div class="callout warn">
+  <strong>本 SN 的标定验收</strong>
+  把 <code>ruggedbox_extrinsics_example.yaml</code> 灌进 <code>xf-a0dbd8</code>，在开阔天空 RTK-fixed 环境下跑几公里（直行 + 转弯 + 加减速），从 PBx web UI 读回收敛后的外参；收敛值应落在上面 CAD 锁定值附近几 cm + 几度内、<strong>同时</strong>与源 YAML 数值差异在几 mm 内 — 偏差太大要重审 CAD、重审 VRTK→IMU1 变换或自标定 log。
+</div>
+
+<div class="callout">
+  <strong>MP001 mower vs. rugged box — 各取一段</strong>
+  <ul class="note-list">
+    <li><strong>从 MP001（上面）借的是<em>方法学</em></strong>：坐标系约定、板装倾角 Rx 转换、7 传感器 nominal→actual 表、GNSS + 轮速 + URDF 集成、客户自查清单。</li>
+    <li><strong>从 rugged box 借的是 <em>minimum-delta YAML 套路</em></strong>：先自标定一次，然后只按 CAD 改 IMU↔相机的平移，其它字段全部不动。</li>
+    <li>到任何新客户平台上：方法学抄 MP001，YAML 套路抄 rugged box。</li>
+  </ul>
+</div>
+
+<h2 id="self-check-h">客户自查清单</h2>
+<p>对照下面这套 check list 一行一行勾，能挡掉 90% 的"标定数填对了但 fusion 不收敛"的工单。建议出货前每台都跑一遍。<strong>下面的方框可以直接点</strong>，你的勾选状态会按 PBX SN 自动保存在浏览器里。</p>
+
+<div id="self-check" data-storage="pbx-07-cn">
+<div class="cl-bar">
+  <label class="cl-snlabel">PBX SN 标签 <input type="text" id="cl-sn" placeholder="例如 xf-a0e400" autocomplete="off"></label>
+  <span id="cl-progress" class="cl-progress-pill">已勾 0 / 0</span>
+  <button type="button" id="cl-reset" class="cl-reset">全部清空</button>
+  <button type="button" id="cl-print" class="cl-print">打印 / 存 PDF</button>
+</div>
+
+<h3>① 坐标系</h3>
+<table class="dt">
+<tr><th style="width:42px">☐</th><th>检查项</th></tr>
+<tr><td class="center">☐</td><td>已经在白板 / 文档上明确写出"左手系 vs 右手系"的选择（不要心算）</td></tr>
+<tr><td class="center">☐</td><td>已经画出 IMU body 坐标系（X/Y/Z 方向）与车体 FLU 的关系</td></tr>
+<tr><td class="center">☐</td><td>已用 PBx 的 STEP 文件（含 IMU 标记）在 CAD 里校对实际朝向</td></tr>
+<tr><td class="center">☐</td><td>已经记录 PBx 板装上车之后的<strong>安装倾角</strong>（pitch / roll / yaw 三个都看）</td></tr>
+</table>
+
+<h3>② CAD 量值 + 物理复测</h3>
+<table class="dt">
+<tr><th style="width:42px">☐</th><th>检查项</th></tr>
+<tr><td class="center">☐</td><td>每个 sensor 的位置都是从 <strong>IMU1 出发量</strong>的（不是从 PCB 角点 / 不是从盒外壁）</td></tr>
+<tr><td class="center">☐</td><td>GNSS 天线位置已用卷尺 / 卡尺 / CMM <strong>物理复测</strong>过（CAD 标称 vs 实物 ≤ 2 mm）</td></tr>
+<tr><td class="center">☐</td><td>GNSS 基线自检：<code>|gnss1_y − gnss2_y|</code> 与 CAD 一致（本案 401 mm）</td></tr>
+<tr><td class="center">☐</td><td>双目基线自检：<code>|cam1_x − cam2_x|</code> 与 CAD 一致（本案 165 mm）</td></tr>
+<tr><td class="center">☐</td><td>轮速半径已经通过<strong>闭环路测</strong>反推（不是仅信赖标称值）</td></tr>
+</table>
+
+<h3>③ Nominal → Actual 换算</h3>
+<table class="dt">
+<tr><th style="width:42px">☐</th><th>检查项</th></tr>
+<tr><td class="center">☐</td><td>所有 vehicle-frame 标称数都做过 Rx(板装倾角) 转换 — 没有任何一行原样写进 YAML</td></tr>
+<tr><td class="center">☐</td><td>X 不变（绕 IMU_X 转的话）— 重核每行第一列等于 nominal x</td></tr>
+<tr><td class="center">☐</td><td>抽 1-2 行用 Python 重算 y' = c·y + s·z 和 z' = -s·y + c·z 验证 — 数值对得上</td></tr>
+<tr><td class="center">☐</td><td>直觉自检：板前倾抬头时，车前点的 actual z 应比 nominal z 更负 — 趋势正确</td></tr>
+</table>
+
+<h3>④ YAML 文件</h3>
+<table class="dt">
+<tr><th style="width:42px">☐</th><th>检查项</th></tr>
+<tr><td class="center">☐</td><td><code>metadata.uid</code> 与你这块 PBx 板上实印的 SN 完全一致</td></tr>
+<tr><td class="center">☐</td><td><code>metadata.timestamp_iso</code> 是这次标定的真实时间戳 — 不是模板带的</td></tr>
+<tr><td class="center">☐</td><td>四块 <code>tfs:</code> 条目全在（IMU1_VRTK、IMU1_CAM1、IMU1_CAM2、IMU2_CAM1）</td></tr>
+<tr><td class="center">☐</td><td>板卡集成场景：<code>IMU1__VRTK</code> 的 phi 和 pos 都是 <code>[0.0, 0.0, 0.0]</code></td></tr>
+<tr><td class="center">☐</td><td>每个 <code>dt</code> 值都是从 Fixposition 拿到的（按相机 × PBX 对的型号），<strong>不是猜的</strong></td></tr>
+<tr><td class="center">☐</td><td>相机 <code>k / d / res</code> 是从相机厂家（如森云）拿到的实际内参 — 不是占位</td></tr>
+<tr><td class="center">☐</td><td>所有数字单位 — 平移 <strong>m</strong>（不是 mm）、旋转 <strong>rad</strong>（不是度）</td></tr>
+<tr><td class="center">☐</td><td>YAML 语法已用 yamllint 或 <code>python -c "import yaml; yaml.safe_load(open(...))"</code> 跑过</td></tr>
+</table>
+
+<h3>⑤ 推到 PBx + 自标定收敛验证</h3>
+<table class="dt">
+<tr><th style="width:42px">☐</th><th>检查项</th></tr>
+<tr><td class="center">☐</td><td>YAML 上传后 PBx 的 web UI 显示 <code>calibrated: true</code> 且 metadata 字段读回正确</td></tr>
+<tr><td class="center">☐</td><td>已经把车 / 机器人开到 <strong>RTK fixed</strong> 的环境（开阔天空，RTK fix 率 &gt; 95%）</td></tr>
+<tr><td class="center">☐</td><td>已经跑了 <strong>≥ 几公里</strong>的代表性路段（直行 + 转弯 + 加减速 + 起停）</td></tr>
+<tr><td class="center">☐</td><td>PBx 读回的外参字段在最近 N 个 epoch 内<strong>不再大幅变化</strong> — 已收敛</td></tr>
+<tr><td class="center">☐</td><td>收敛后的外参与 CAD 初值偏差<strong>不超过 1-2 cm + 几度</strong>（差太大说明 CAD 量错了或自标定挑了错的最小值）</td></tr>
+<tr><td class="center">☐</td><td>把收敛后的 YAML <strong>导出归档</strong>（带 PBX SN + 路测 rosbag 一起存）</td></tr>
+</table>
+
+<h3>⑥ URDF</h3>
+<table class="dt">
+<tr><th style="width:42px">☐</th><th>检查项</th></tr>
+<tr><td class="center">☐</td><td><code>vrtk_link → base_link</code> joint 的 xyz/rpy 与 YAML 算出的 actual 一致</td></tr>
+<tr><td class="center">☐</td><td>没有在 URDF 里 declare <code>FP_CAM1 / FP_CAM2 / FP_VRTK / FP_IMUH</code> 等 frame（FP 驱动会自己 publish）</td></tr>
+<tr><td class="center">☐</td><td>launch 里加了 <code>static_transform_publisher odom → vrtk_link identity</code>（把 FP 子树接进来）</td></tr>
+<tr><td class="center">☐</td><td>URDF 注释里的几何自检数字与 YAML 对得上（基线、平移和、距离 norm）</td></tr>
+</table>
+
+<h3>⑦ 全栈集成（超出 PBx 之外）</h3>
+<table class="dt">
+<tr><th style="width:42px">☐</th><th>检查项</th></tr>
+<tr><td class="center">☐</td><td>整车 / 整机上的<strong>每个</strong> sensor 都有文档化的坐标系（不只是 PBx 那组）</td></tr>
+<tr><td class="center">☐</td><td>每个 sensor 都有外参标定 + 验收数据（残差、靶标采集 set 等）</td></tr>
+<tr><td class="center">☐</td><td>有<strong>一张</strong>整机对时架构图 — 哪个是 time master、谁跟谁、用哪种同步机制（PPS / PTP / NTP / 硬件触发 / 软件时戳）</td></tr>
+<tr><td class="center">☐</td><td>这张对时图<strong>能审计</strong> — 任何一个时序 bug 都能在图上定位到具体一段链路</td></tr>
+<tr><td class="center">☐</td><td>所有标定文件 + 对时图 + 装机检查记录归到 PBX SN 名下的归档目录里，便于售后 / RMA</td></tr>
+</table>
+
+<div class="callout warn">
+  <strong>最后一句金句</strong>
+  上面任意一项打不了勾，都不要急着投产。这套清单本身就是你"靠不靠谱"的证据 — 客户看到你的工程师拿着这份 check list 一行一行勾，立刻就服。
+</div>
+</div><!-- /#self-check -->
+
+<h2>参考文件下载</h2>
+<p>本页所有截图引用到的真实文件 — Pandag MP001 mower 平台的实战 YAML、配套 URDF、CAD 视图、自标定 town hall 资料、Softbank 版 PBx 快速上手指南（适合查坐标约定）。一键打包按钮在最下方。</p>
+
+<div class="cards" id="calib-downloads">
+  <button type="button" class="dl-card" data-src="../uploads/calibration_example2/ruggedbox_extrinsics_example.yaml" data-filename="ruggedbox_extrinsics_example.yaml">
+    <span class="dl-badge" style="background:#fef3e0;color:#a76200">YAML · rugged box（SN xf-a0dbd8）</span>
+    <div class="dl-title">ruggedbox_extrinsics_example.yaml <span class="dl-arrow">&darr;</span></div>
+    <div class="dl-meta">Worked Example 2 · minimum-delta YAML — 只 re-lock 了 IMU↔相机的平移，其它字段沿用本 SN 自标定输出。可直接灌进 SN xf-a0dbd8。</div>
+    <span class="dl-status">点击下载</span><span class="dl-progress"></span>
+  </button>
+
+  <button type="button" class="dl-card" data-src="../uploads/calibration_example2/ruggedbox_frame.png" data-filename="ruggedbox_frame.png">
+    <span class="dl-badge" style="background:#fff7e0;color:#8a6300">CAD · rugged box 简图</span>
+    <div class="dl-title">ruggedbox_frame.png <span class="dl-arrow">&darr;</span></div>
+    <div class="dl-meta">Worked Example 2 · rugged box CAD —128.56 / 89.68 / 23.5 mm 关键尺寸，IMU↔相机臂长锁定依据。</div>
+    <span class="dl-status">点击下载</span><span class="dl-progress"></span>
+  </button>
+
+  <button type="button" class="dl-card" data-src="../uploads/calibration_example/pbx_extrinsics_example.yaml" data-filename="pbx_extrinsics_example.yaml">
+    <span class="dl-badge" style="background:#e7f6ee;color:#0d8a5d">YAML · Fixposition v2</span>
+    <div class="dl-title">pbx_extrinsics_example.yaml <span class="dl-arrow">&darr;</span></div>
+    <div class="dl-meta">实战标定 YAML — 含坐标约定、nominal↔actual 公式、IMU1↔CAM1/CAM2/IMU2 外参、内参占位、几何自检脚本。</div>
+    <span class="dl-status">点击下载</span><span class="dl-progress"></span>
+  </button>
+
+  <button type="button" class="dl-card" data-src="../uploads/calibration_example/robot_urdf_example.urdf.xacro" data-filename="robot_urdf_example.urdf.xacro">
+    <span class="dl-badge" style="background:#eaf2ff;color:#1c5fbf">URDF · xacro</span>
+    <div class="dl-title">robot_urdf_example.urdf.xacro <span class="dl-arrow">&darr;</span></div>
+    <div class="dl-meta">配套 URDF — base_link 在前轴中点；vrtk_link 挂 PBx；FP 驱动 publish 的 frame 列表。</div>
+    <span class="dl-status">点击下载</span><span class="dl-progress"></span>
+  </button>
+
+  <button type="button" class="dl-card" data-src="../uploads/calibration_example/cad_right_view.jpg" data-filename="cad_right_view.jpg">
+    <span class="dl-badge" style="background:#fff7e0;color:#8a6300">CAD · 右视图</span>
+    <div class="dl-title">cad_right_view.jpg <span class="dl-arrow">&darr;</span></div>
+    <div class="dl-meta">案例右视图 — 4.87° 板装倾角清晰可见。</div>
+    <span class="dl-status">点击下载</span><span class="dl-progress"></span>
+  </button>
+
+  <button type="button" class="dl-card" data-src="../uploads/calibration_example/cad_bottom_view.jpg" data-filename="cad_bottom_view.jpg">
+    <span class="dl-badge" style="background:#fff7e0;color:#8a6300">CAD · 仰视图</span>
+    <div class="dl-title">cad_bottom_view.jpg <span class="dl-arrow">&darr;</span></div>
+    <div class="dl-meta">案例仰视图 — GNSS 401 mm 基线、双目 165 mm 基线、各传感器到 IMU1 的 mm 标注。</div>
+    <span class="dl-status">点击下载</span><span class="dl-progress"></span>
+  </button>
+
+  <button type="button" class="dl-card" data-src="../uploads/calibration_example/fixposition_autocal_townhall_2026_05.pdf" data-filename="fixposition_autocal_townhall_2026_05.pdf">
+    <span class="dl-badge" style="background:#f4e8ff;color:#7a3eb1">PDF · 自标定资料</span>
+    <div class="dl-title">fixposition_autocal_townhall_2026_05.pdf <span class="dl-arrow">&darr;</span></div>
+    <div class="dl-meta">Fixposition 2026-05 town hall — 自标定收敛曲线、典型工况、当前限制。</div>
+    <span class="dl-status">点击下载</span><span class="dl-progress"></span>
+  </button>
+
+  <button type="button" class="dl-card" data-src="../uploads/calibration_example/PBx-A1_Quick_Start_Guide.html" data-filename="PBx-A1_Quick_Start_Guide.html">
+    <span class="dl-badge" style="background:#e0f4ff;color:#0a5a8a">HTML · 坐标参考</span>
+    <div class="dl-title">PBx-A1_Quick_Start_Guide.html <span class="dl-arrow">&darr;</span></div>
+    <div class="dl-meta">Fixposition 官方坐标系约定参考 — 查 LH/RH、IMU body、ENU0 用。</div>
+    <span class="dl-status">点击下载</span><span class="dl-progress"></span>
+  </button>
+</div>
+
+<button id="dl-all" type="button" style="margin-top:16px;padding:12px 22px;border:none;border-radius:10px;background:linear-gradient(135deg,#0d8a5d,#0f6f4d);color:#fff;font:600 14px/1 -apple-system,Segoe UI,Roboto,PingFang SC,Microsoft YaHei,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(13,138,93,0.3)">
+  &darr; 一键打包下载全部标定参考（ZIP）
+</button>
+<span id="dl-all-status" style="margin-left:12px;font-size:13px;color:var(--muted)"></span>
+
+<footer class="doc">
+  <span><a href="06_workflow_steps.html">&larr; 集成步骤</a></span>
+  <span><a href="index.html">回到首页 &rarr;</a></span>
+</footer>
+</div>
+
+<script>
+(function(){
+  function fmtBytes(n){ if(!isFinite(n)) return ''; if(n>1e6) return (n/1e6).toFixed(1)+' MB'; if(n>1e3) return (n/1e3).toFixed(0)+' KB'; return n+' B'; }
+  function setStatus(card, msg){ var s=card.querySelector('.dl-status'); if(s) s.textContent=msg; }
+  function setProgress(card, pct){ var p=card.querySelector('.dl-progress'); if(p) p.style.width=Math.max(0,Math.min(100,pct))+'%'; }
+  document.querySelectorAll('#calib-downloads .dl-card').forEach(function(card){
+    card.addEventListener('click', function(e){
+      e.preventDefault();
+      if(card.classList.contains('is-loading')) return;
+      var src = card.getAttribute('data-src');
+      var fname = card.getAttribute('data-filename') || decodeURIComponent(src.split('/').pop());
+      card.classList.remove('is-done'); card.classList.add('is-loading');
+      setStatus(card,'下载中…'); setProgress(card,5);
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', src, true); xhr.responseType = 'blob';
+      xhr.onprogress = function(ev){
+        if(ev.lengthComputable){
+          setProgress(card, (ev.loaded/ev.total)*95+5);
+          setStatus(card,'下载中… '+fmtBytes(ev.loaded)+' / '+fmtBytes(ev.total));
+        }
+      };
+      xhr.onload = function(){
+        if(xhr.status!==200 && xhr.status!==0){
+          card.classList.remove('is-loading');
+          setStatus(card,'文件未就位 (HTTP '+xhr.status+')'); setProgress(card,0); return;
+        }
+        var url = URL.createObjectURL(xhr.response);
+        var a = document.createElement('a'); a.href = url; a.download = fname;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+        card.classList.remove('is-loading'); card.classList.add('is-done');
+        setStatus(card,'✓ 已保存 · '+fmtBytes(xhr.response.size));
+        setProgress(card,100);
+        setTimeout(function(){
+          card.classList.remove('is-done'); setStatus(card,'点击下载'); setProgress(card,0);
+        }, 4000);
+      };
+      xhr.onerror = function(){
+        card.classList.remove('is-loading'); setStatus(card,'文件未就位 — 放进 uploads/calibration_example/'); setProgress(card,0);
+      };
+      xhr.send();
+    });
+  });
+
+  document.getElementById('dl-all').addEventListener('click', async function(){
+    var btn = this; var status = document.getElementById('dl-all-status');
+    if(typeof JSZip === 'undefined'){ status.textContent = 'JSZip 加载失败（离线？）。请用单独下载按钮。'; return; }
+    btn.disabled = true; btn.style.opacity = 0.6;
+    status.textContent = '打包中…';
+    var files = Array.from(document.querySelectorAll('#calib-downloads .dl-card')).map(function(c){
+      return { src: c.getAttribute('data-src'), name: c.getAttribute('data-filename') };
+    });
+    var zip = new JSZip(); var ok = 0, missing = [];
+    for(var i=0; i<files.length; i++){
+      status.textContent = '打包中 ' + (i+1) + ' / ' + files.length + '（' + files[i].name + '）';
+      try {
+        var resp = await fetch(files[i].src);
+        if(!resp.ok && resp.status !== 0){ missing.push(files[i].name); continue; }
+        var blob = await resp.blob(); zip.file(files[i].name, blob); ok++;
+      } catch(err){ missing.push(files[i].name); }
+    }
+    if(ok === 0){
+      status.textContent = '所有文件都还没上传 — 请把它们放到 uploads/calibration_example/。';
+      btn.disabled = false; btn.style.opacity = 1; return;
+    }
+    status.textContent = '压缩中…';
+    var zipBlob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+    var url = URL.createObjectURL(zipBlob);
+    var a = document.createElement('a'); a.href = url; a.download = 'PBx-A1_calibration_reference.zip';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+    status.textContent = '✓ 已下载 ' + ok + ' 个文件' + (missing.length ? ' · ' + missing.length + ' 个缺失：' + missing.join('、') : '');
+    btn.disabled = false; btn.style.opacity = 1;
+  });
+})();
+
+/* === 客户自查清单 — 交互打勾 === */
+(function(){
+  var root = document.getElementById('self-check');
+  if(!root) return;
+  var BASE = root.getAttribute('data-storage') || 'pbx-07';
+  var sn = '';
+  var snInput = root.querySelector('#cl-sn');
+  var progressEl = root.querySelector('#cl-progress');
+  var resetBtn = root.querySelector('#cl-reset');
+  var printBtn = root.querySelector('#cl-print');
+
+  function storageKey(){ return BASE + ':' + (sn || 'default'); }
+  function load(){ try{ return JSON.parse(localStorage.getItem(storageKey()) || '{}'); }catch(e){ return {}; } }
+  function save(s){ try{ localStorage.setItem(storageKey(), JSON.stringify(s)); }catch(e){} }
+  function loadSN(){ try{ return localStorage.getItem(BASE+':__sn__') || ''; }catch(e){ return ''; } }
+  function saveSN(v){ try{ localStorage.setItem(BASE+':__sn__', v); }catch(e){} }
+
+  var cells = root.querySelectorAll('table.dt td');
+  var idx = 0;
+  cells.forEach(function(td){
+    var t = (td.textContent || '').trim();
+    if(t === '☐' || t === '☑'){
+      td.classList.add('cl-cell');
+      td.textContent = '';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.className = 'cl-cb';
+      cb.dataset.idx = String(idx++);
+      td.appendChild(cb);
+    }
+  });
+
+  root.querySelectorAll('table.dt th').forEach(function(th){
+    if((th.textContent || '').trim() === '☐') th.textContent = '✓';
+  });
+
+  function applyState(){
+    var s = load();
+    var checks = root.querySelectorAll('input.cl-cb');
+    var done = 0;
+    checks.forEach(function(cb){
+      var k = cb.dataset.idx;
+      var v = !!s[k];
+      cb.checked = v;
+      var tr = cb.closest('tr');
+      if(tr) tr.classList.toggle('cl-done', v);
+      if(v) done++;
+    });
+    if(progressEl) progressEl.textContent = '已勾 ' + done + ' / ' + checks.length;
+  }
+
+  root.addEventListener('change', function(ev){
+    var cb = ev.target;
+    if(!(cb instanceof HTMLInputElement) || !cb.classList.contains('cl-cb')) return;
+    var s = load();
+    s[cb.dataset.idx] = cb.checked;
+    save(s);
+    applyState();
+  });
+
+  if(snInput){
+    sn = loadSN();
+    snInput.value = sn;
+    snInput.addEventListener('input', function(){
+      sn = snInput.value.trim();
+      saveSN(sn);
+      applyState();
+    });
+  }
+
+  if(resetBtn){
+    resetBtn.addEventListener('click', function(){
+      if(!confirm('清空 SN "' + (sn||'default') + '" 下的所有勾选？')) return;
+      try{ localStorage.removeItem(storageKey()); }catch(e){}
+      applyState();
+    });
+  }
+
+  if(printBtn){
+    printBtn.addEventListener('click', function(){ window.print(); });
+  }
+
+  applyState();
+})();
+</script>
+</body>
+</html>

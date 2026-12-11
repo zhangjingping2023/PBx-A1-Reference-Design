@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>06 · Integration Workflow (Steps) — PBx-A1 Reference Design (EN)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc">
+  <div class="crumbs"><a href="index.html">EN Index</a> &rsaquo; 06 · Integration Workflow</div>
+  <h1>Integration Workflow — Recommended Steps</h1>
+  <div class="sub">The sequence we recommend customers follow from receiving this package to a working bring-up.</div>
+</header>
+
+<nav class="navstrip">
+  <a href="index.html">Index</a>
+  <a href="01_product_overview.html">01 Overview</a>
+  <a href="02_pinout_standard.html">02 Standard</a>
+  <a href="03_pinout_slim.html">03 Slim</a>
+  <a href="04_wiring_example_S100.html">04 Wiring Example</a>
+  <a href="05_variant_comparison.html">05 Diff Summary</a>
+  <a class="current" href="06_workflow_steps.html">06 Steps</a>
+  <a href="07_calibration.html">07 Calibration</a>
+</nav>
+
+<ol class="steps">
+  <li>
+    <strong>Select your PBx-A1 variant.</strong>
+    Use the decision matrix on <a href="05_variant_comparison.html">page 05</a> to choose between
+    <span class="pill std">Standard</span> and <span class="pill slim">Slim</span>. Lock the choice before you start drawing the harness — switching later means a new harness.
+  </li>
+
+  <li>
+    <strong>Plan the host-side interface.</strong>
+    On the host MCU/SoC, allocate: 1 × UART (3.3 V TTL OK), 1 × CAN (or CAN-FD), 4 × GPIO inputs for PPS/EXTINT/GPIO,
+    a power-control GPIO for <code>PWR_OFF_SW</code> (default HIGH or INPUT), and a wake-out GPIO if you use Slim with WAKE-UP.
+    Reserve an Ethernet PHY port (RGMII or similar) routed to either M12 X-coded (Standard) or RJ45 (Slim).
+  </li>
+
+  <li>
+    <strong>Build (or order) the wire harness.</strong>
+    Use the pinout on page 02 (Standard) or 03 (Slim). For Slim, build the mating side against Molex Micro-Fit 3.0:
+    <a href="https://www.molex.com/en-us/products/part-detail/436500300">Power 43650-0300</a>,
+    <a href="https://www.molex.com/en-us/products/part-detail/430451200">COM1 43045-1200</a>,
+    <a href="https://www.molex.com/en-us/products/part-detail/430451600">COM2 43045-1600</a>,
+    and a shielded RJ45 patch cable. For Standard, mating part numbers are <span class="tbd">TBD</span> — confirm with us before final harness build.
+  </li>
+
+  <li>
+    <strong>Wire to the host platform.</strong>
+    Follow <a href="04_wiring_example_S100.html">page 04</a> as a worked reference. Key reminders:
+    cross UART Tx/Rx, share GND only (never share VCC5S_EXT), and add 120 Ω CAN termination at both bus ends.
+  </li>
+
+  <li>
+    <strong>Insulate every unused wire.</strong>
+    VCC5S_EXT, RS-232 / RS-485 lines not used, and any reserved pins should be heat-shrunk individually so they cannot short to chassis or to each other.
+  </li>
+
+  <li>
+    <strong>Connect antennas and cameras.</strong>
+    Two Fakra GNSS antennas (with clear sky view, antenna baseline ideally 1 m for heading) and up to two GMSL2 cameras.
+    GNSS antenna bias is supplied from the PBx — do not feed external 5 V into the antenna line.
+  </li>
+
+  <li>
+    <strong>Power up sequence.</strong>
+    Apply DC to PBx-A1 first (9–36 V). Confirm current draw lands in the 550–950 mA window during GNSS acquisition.
+    Then bring up the host and verify GND continuity before allowing data lines to swing.
+  </li>
+
+  <li>
+    <strong>Bring-up verification checklist.</strong>
+    <ul>
+      <li>UART: open the configured port on the host, expect FP_A / NMEA messages at the configured baud (9.6 kbps – 4 Mbps).</li>
+      <li>CAN: confirm bus health on the host CAN controller; check ACKs on PBx CAN frames.</li>
+      <li>PPS: GNSS1 PPS visible on host GPIO0 (or equivalent), 1 Hz, 100 ms pulse width, rising-edge aligned.</li>
+      <li>Ethernet: link-up at expected speed; ping or NTP exchange to confirm.</li>
+      <li>Cameras: enumerate both GMSL2 cameras; verify no short-detect / retry events (see datasheet electrical specs).</li>
+    </ul>
+  </li>
+
+  <li>
+    <strong>Sensor calibration (extrinsics).</strong>
+    Full procedure, real production YAML/URDF, customer self-check list and downloadable references live on the dedicated <a href="07_calibration.html">07 · Calibration</a> page. Quick summary of the four classes:
+    <ul>
+      <li><strong>GNSS antenna extrinsics</strong> — CAD measurement + physical re-measurement to mm; dual-antenna baseline ≥ 1 m (4 m for sub-0.05° heading).</li>
+      <li><strong>IMU ↔ camera extrinsics</strong> — customer supplies CAD initials; Fixposition's back-end auto-calibrates camera intrinsics and cam-to-IMU <em>orientation</em> on the road; cam-to-IMU <em>translation</em> still locked from CAD (auto-cal release TBD).</li>
+      <li><strong>Multi-camera (stereo) extrinsics</strong> — bracket fixes the physical baseline; orientation auto-calibrates, translation locked from CAD.</li>
+      <li><strong>Wheel-odometer extrinsics</strong> (optional) — installation position + closed-loop drive to tune radius. Acceptance: end-to-end UDR &lt; 0.75 %.</li>
+    </ul>
+  </li>
+
+  <li>
+    <strong>Functional acceptance.</strong>
+    Run a moving test in the target environment. Validate horizontal/vertical position accuracy, heading, and UDR/ADR/HDR figures against your application's budget.
+  </li>
+
+  <li>
+    <strong>Feed back &amp; close the loop.</strong>
+    Drop any issues, mechanical drawings, or refined harness drawings into <code>../uploads/</code>. We will fold them into the next revision and replace remaining <span class="tbd">TBD</span> sections.
+  </li>
+</ol>
+
+<h2>Quick checklist (one-pager)</h2>
+<table class="dt">
+<tr><th>#</th><th>Item</th><th>Done?</th></tr>
+<tr><td>1</td><td>Variant chosen (Standard / Slim)</td><td>☐</td></tr>
+<tr><td>2</td><td>Host MCU pin allocation locked</td><td>☐</td></tr>
+<tr><td>3</td><td>Harness ordered with correct mating connectors</td><td>☐</td></tr>
+<tr><td>4</td><td>Power scheme: independent supplies, common GND only</td><td>☐</td></tr>
+<tr><td>5</td><td>UART Tx/Rx crossed</td><td>☐</td></tr>
+<tr><td>6</td><td>CAN terminated 120 Ω at both ends</td><td>☐</td></tr>
+<tr><td>7</td><td>Unused wires individually insulated</td><td>☐</td></tr>
+<tr><td>8</td><td>PWR_OFF_SW default HIGH / INPUT confirmed in firmware</td><td>☐</td></tr>
+<tr><td>9</td><td>WAKE-UP only pulsed (Slim only)</td><td>☐</td></tr>
+<tr><td>10</td><td>GNSS / GMSL antennas and cameras connected and sealed</td><td>☐</td></tr>
+<tr><td>11</td><td>Bring-up verification (UART / CAN / PPS / Ethernet / Cameras)</td><td>☐</td></tr>
+<tr><td>12</td><td>Functional acceptance test passed</td><td>☐</td></tr>
+</table>
+
+<footer class="doc">
+  <span><a href="05_variant_comparison.html">&larr; Diff Summary</a></span>
+  <span><a href="index.html">Back to Index &rarr;</a></span>
+</footer>
+</div>
+</body>
+</html>

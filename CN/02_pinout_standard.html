@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>02 · Standard 引脚定义 — PBx-A1 Reference Design（中文）</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc">
+  <div class="crumbs"><a href="index.html">中文首页</a> &rsaquo; 02 · Standard 引脚定义</div>
+  <h1>Standard 版本 — 引脚定义 <span class="pill std" style="vertical-align:middle">Standard</span></h1>
+  <div class="sub">与生产版 PBx-A1 Datasheet v1.0 一致。对插连接器具体型号待确认。</div>
+</header>
+
+<nav class="navstrip">
+  <a href="index.html">首页</a>
+  <a href="01_product_overview.html">01 概览</a>
+  <a class="current" href="02_pinout_standard.html">02 Standard</a>
+  <a href="03_pinout_slim.html">03 Slim</a>
+  <a href="04_wiring_example_S100.html">04 接线示例</a>
+  <a href="05_variant_comparison.html">05 差异总结</a>
+  <a href="06_workflow_steps.html">06 步骤</a>
+  <a href="07_calibration.html">07 标定</a>
+</nav>
+
+<figure style="margin:8px 0 18px;text-align:center">
+  <img src="../uploads/PBx-A1_PCB_Standard.jpg" alt="PBx-A1 Standard PCB — 板沿 M12 连接器" style="max-width:100%;border:1px solid var(--line);border-radius:8px">
+  <figcaption style="font-size:12px;color:var(--muted);margin-top:6px">PBx-A1 Standard 板 — 板沿排列 4 个 M12 圆形金属连接器（Power · COM1 · COM2 · Ethernet X-coded）。</figcaption>
+</figure>
+
+<figure class="connector-fig">
+  <img src="../uploads/connectors/std_front_panel.png" alt="Standard 板前面板 — CAM 1/2、Power、COM1、COM2、Ethernet、GNSS 1/2" style="max-width:760px;width:100%;height:auto">
+  <figcaption>Standard 板前面板 — 来自生产 datasheet 的连接器面总览。</figcaption>
+</figure>
+<h2>Standard 板上的连接器一览</h2>
+<table class="dt">
+<tr><th>端口</th><th>功能</th><th>连接器类型</th><th>引脚数</th></tr>
+<tr><td>电源</td><td>DC 入口（VCC + GND + 屏蔽）</td><td>M12 圆形金属（5-pin 家族）— 具体型号 <span class="tbd">TBD</span></td><td>5</td></tr>
+<tr><td>COM1</td><td>UART1 TTL + CAN + GNSS1 PPS + GPIO1–4</td><td>M12 圆形金属（12-pin 家族）— 具体型号 <span class="tbd">TBD</span></td><td>12</td></tr>
+<tr><td>COM2</td><td>PWR_SW + GNSS2 PPS/EXTINT + GPIO5–6 + RS-232（+ 预留 RS-485）</td><td>M12 圆形金属（17-pin 家族）— 具体型号 <span class="tbd">TBD</span></td><td>17</td></tr>
+<tr><td>以太网</td><td>1 GbE</td><td>M12 X-coded（8-pin）</td><td>8</td></tr>
+<tr><td>GNSS 1 / GNSS 2</td><td>天线馈线 + 偏置</td><td>Fakra（公头，50 Ω）</td><td>—</td></tr>
+<tr><td>GMSL 1 / GMSL 2</td><td>GMSL2 相机</td><td>Fakra（Z-coded）</td><td>—</td></tr>
+</table>
+
+<figure class="connector-fig">
+  <img src="../uploads/connectors/std_pwr_m12_5pin.png" alt="Standard Power M12 5-pin" style="max-width:760px;width:100%;height:auto">
+  <figcaption>CN: Standard · 电源 · M12 5-pin A-coded 板端公头与对插母头。</figcaption>
+</figure>
+<h2>电源连接器（5-pin）</h2>
+<table class="dt">
+<tr><th class="num">Pin</th><th>线色</th><th>符号</th><th>说明</th></tr>
+<tr><td class="num">1 / 2</td><td><span class="wire w-red">红</span></td><td class="sig-power">VCC</td><td>主电源输入（9–36 V，带反接保护）</td></tr>
+<tr><td class="num">3 / 4</td><td><span class="wire w-black">黑</span></td><td class="sig-gnd">GND</td><td>电源地</td></tr>
+<tr><td class="num">5</td><td><span class="wire w-black">黑</span></td><td class="sig-gnd">SHIELD</td><td>屏蔽 / 机壳</td></tr>
+</table>
+<p><small>建议在主机平台与 PBx-A1 之间的供电线上加保险丝。</small></p>
+
+<figure class="connector-fig">
+  <img src="../uploads/connectors/std_com1_m12_12pin.png" alt="Standard COM1 M12 12-pin" style="max-width:760px;width:100%;height:auto">
+  <figcaption>CN: Standard · COM1 · M12 12-pin A-coded 板端母头与对插公头。</figcaption>
+</figure>
+<h2>COM1 连接器（12-pin）</h2>
+<table class="dt">
+<tr><th class="num">Pin</th><th>线色</th><th>符号</th><th>说明</th></tr>
+<tr><td class="num">1</td><td><span class="wire w-brown">棕</span></td><td class="sig-power">5V_OUT</td><td>给外设的可切换 5 V 输出（≤500 mA）</td></tr>
+<tr><td class="num">2</td><td><span class="wire w-blue">蓝</span></td><td class="sig-gnd">GND</td><td>地</td></tr>
+<tr><td class="num">3</td><td><span class="wire w-white">白</span></td><td class="sig-can">CAN_H</td><td>CAN High</td></tr>
+<tr><td class="num">4</td><td><span class="wire w-green">绿</span></td><td class="sig-gnd">GND_CAN</td><td>CAN 地</td></tr>
+<tr><td class="num">5</td><td><span class="wire w-pink">粉</span></td><td class="sig-uart">COM_SOUT</td><td>UART1 Tx，TTL 3.0 V</td></tr>
+<tr><td class="num">6</td><td><span class="wire w-yellow">黄</span></td><td class="sig-uart">COM_SIN</td><td>UART1 Rx，TTL 3.0 V</td></tr>
+<tr><td class="num">7</td><td><span class="wire w-black">黑</span></td><td class="sig-pps">GNSS1_1PPS</td><td>GNSS1 PPS 信号</td></tr>
+<tr><td class="num">8</td><td><span class="wire w-grey">灰</span></td><td class="sig-gpio">GPIO3</td><td>通用 IO</td></tr>
+<tr><td class="num">9</td><td><span class="wire w-red">红</span></td><td class="sig-gpio">GPIO2</td><td>通用 IO</td></tr>
+<tr><td class="num">10</td><td><span class="wire w-violet">紫</span></td><td class="sig-gpio">GPIO1</td><td>通用 IO</td></tr>
+<tr><td class="num">11</td><td><span class="wire w-orange">橙</span></td><td class="sig-can">CAN_L</td><td>CAN Low</td></tr>
+<tr><td class="num">12</td><td><span class="wire w-lightblue">淡蓝</span></td><td class="sig-gpio">GPIO4</td><td>通用 IO</td></tr>
+</table>
+
+<figure class="connector-fig">
+  <img src="../uploads/connectors/std_com2_m12_17pin.png" alt="Standard COM2 M12 17-pin" style="max-width:760px;width:100%;height:auto">
+  <figcaption>CN: Standard · COM2 · M12 17-pin A-coded 板端母头与对插公头。</figcaption>
+</figure>
+<h2>COM2 连接器（17-pin）</h2>
+<table class="dt">
+<tr><th class="num">Pin</th><th>线色</th><th>符号</th><th>说明</th></tr>
+<tr><td class="num">1</td><td><span class="wire w-brown">棕</span></td><td class="sig-power">5V_OUT</td><td>给外设的可切换 5 V 输出</td></tr>
+<tr><td class="num">2</td><td><span class="wire w-blue">蓝</span></td><td class="sig-gnd">GND</td><td>地</td></tr>
+<tr><td class="num">3</td><td><span class="wire w-white">白</span></td><td class="sig-ctrl">PWR_SW</td><td>拉低关机（默认高）</td></tr>
+<tr><td class="num">4</td><td><span class="wire w-green">绿</span></td><td class="sig-pps">GNSS2_1PPS</td><td>GNSS2 PPS 信号</td></tr>
+<tr><td class="num">5</td><td><span class="wire w-pink">粉</span></td><td class="sig-gnd">GND</td><td>地</td></tr>
+<tr><td class="num">6</td><td><span class="wire w-yellow">黄</span></td><td class="sig-gpio">GPIO6</td><td>通用 IO</td></tr>
+<tr><td class="num">7</td><td><span class="wire w-black">黑</span></td><td class="sig-rsv">—</td><td>预留</td></tr>
+<tr><td class="num">8</td><td><span class="wire w-grey">灰</span></td><td class="sig-rsv">—</td><td>预留</td></tr>
+<tr><td class="num">9</td><td><span class="wire w-red">红</span></td><td class="sig-gnd">GND</td><td>地</td></tr>
+<tr><td class="num">10</td><td><span class="wire w-violet">紫</span></td><td class="sig-uart">RS-232_SIN</td><td>UART2 RS-232 Rx</td></tr>
+<tr><td class="num">11</td><td><span class="wire w-orange">橙</span></td><td class="sig-uart">RS-232_SOUT</td><td>UART2 RS-232 Tx</td></tr>
+<tr><td class="num">12</td><td><span class="wire w-red-white">红/白</span></td><td class="sig-rsv">—</td><td>预留</td></tr>
+<tr><td class="num">13</td><td><span class="wire w-green-white">绿/白</span></td><td class="sig-pps">GNSS2_EXTINT</td><td>给 GNSS2 的外部中断</td></tr>
+<tr><td class="num">14</td><td><span class="wire w-black-white">黑/白</span></td><td class="sig-gpio">GPIO5</td><td>通用 IO</td></tr>
+<tr><td class="num">15</td><td><span class="wire w-orange-white">橙/白</span></td><td class="sig-rsv">—</td><td>预留</td></tr>
+<tr><td class="num">16</td><td><span class="wire w-brown-white">棕/白</span></td><td class="sig-rsv">—</td><td>预留</td></tr>
+<tr><td class="num">17</td><td><span class="wire w-yellow-white">黄/白</span></td><td class="sig-rsv">—</td><td>预留</td></tr>
+</table>
+
+<figure class="connector-fig">
+  <img src="../uploads/connectors/std_eth_m12x_8pin.png" alt="Standard Ethernet M12 X" style="max-width:760px;width:100%;height:auto">
+  <figcaption>CN: Standard · 以太网 · M12 8-pin X-coded 母头。</figcaption>
+</figure>
+<h2>以太网（M12 X-coded，8-pin）</h2>
+<table class="dt">
+<tr><th class="num">Pin</th><th>符号</th><th>功能</th></tr>
+<tr><td class="num">1</td><td>MDX0_P1</td><td>D1+</td></tr>
+<tr><td class="num">2</td><td>MDX0_N1</td><td>D1−</td></tr>
+<tr><td class="num">3</td><td>MDX1_P1</td><td>D2+</td></tr>
+<tr><td class="num">4</td><td>MDX1_N1</td><td>D2−</td></tr>
+<tr><td class="num">5</td><td>MDX3_P1</td><td>D4+</td></tr>
+<tr><td class="num">6</td><td>MDX3_N1</td><td>D4−</td></tr>
+<tr><td class="num">7</td><td>MDX2_P1</td><td>D3+</td></tr>
+<tr><td class="num">8</td><td>MDX2_N1</td><td>D3−</td></tr>
+</table>
+<p><small>10/100/1000 BASE-T，IEEE 802.3，±30 kV CDE 保护，全双工。引脚对线遵循 IEC 61076-2-109（X-coded M12）。</small></p>
+
+<h3>转接线：M12 X-coded 公头 → RJ45 公头（我们的以太网接线标准）</h3>
+<p>Standard 板上的 1 GbE 接口是 <strong>M12 X-coded 母头</strong>。要接到普通带 RJ45 口的交换机 / 主机，需要做（或采购）一根双端转接线，一头 M12 X-coded 公头，一头 RJ45 公头（8P8C）。
+下面是我们要求客户遵循的接线标准 — 它把 IEC 61076-2-109 的差分对完整映射到 RJ45 侧 T568B 色码的双绞对上。</p>
+
+<figure class="connector-fig">
+  <object type="image/svg+xml" data="../assets/connectors/std_eth_m12_to_rj45_wiring.svg" aria-label="M12 X-coded 转 RJ45 接线图" style="width:100%;max-width:1240px"></object>
+  <figcaption>M12 X-coded（PBx-A1 端）↔ RJ45 T568B（主机端）— 8 根线全部画出，按 Pair 1/2/3/4 用同色路由。左边是 M12 面视图，右边是 RJ45 触点。</figcaption>
+</figure>
+
+<details style="margin:6px 0 18px">
+  <summary style="cursor:pointer;color:var(--muted);font-size:13px">参考：成品转接线原始接线图（TPE/PUR 与 PVC 护套色码）</summary>
+  <figure class="connector-fig" style="margin-top:8px">
+    <img src="../uploads/connectors/std_eth_m12_to_rj45_cable.png" alt="M12 X-coded 转 RJ45 公头接线示意图（TPE/PUR 与 PVC 两种护套）" style="max-width:920px;width:100%;height:auto">
+    <figcaption>厂商原始接线图存档备查。引脚映射与上方我们的图一致；护套色码因线材类型不同（PUR/TPE 用于工业 / 拖链，PVC 用于室内 / 固定）。</figcaption>
+  </figure>
+</details>
+
+<table class="dt">
+<tr><th>双绞对</th><th>M12 引脚（PBx 端）</th><th>PBx 信号名</th><th>→</th><th>RJ45 引脚（主机端，T568B）</th><th>T568B 线色</th><th>GbE 对线名</th></tr>
+<tr><td>Pair 1</td><td class="num">1</td><td>MDX0_P1 (D1+)</td><td class="center">→</td><td class="num">1</td><td><span class="wire w-orange">白 / 橙</span></td><td>BI_DA+（10/100 模式下的 TX+）</td></tr>
+<tr><td>Pair 1</td><td class="num">2</td><td>MDX0_N1 (D1−)</td><td class="center">→</td><td class="num">2</td><td><span class="wire w-orange">橙</span></td><td>BI_DA−（10/100 模式下的 TX−）</td></tr>
+<tr><td>Pair 2</td><td class="num">3</td><td>MDX1_P1 (D2+)</td><td class="center">→</td><td class="num">3</td><td><span class="wire w-green">白 / 绿</span></td><td>BI_DB+（10/100 模式下的 RX+）</td></tr>
+<tr><td>Pair 2</td><td class="num">4</td><td>MDX1_N1 (D2−)</td><td class="center">→</td><td class="num">6</td><td><span class="wire w-green">绿</span></td><td>BI_DB−（10/100 模式下的 RX−）</td></tr>
+<tr><td>Pair 4</td><td class="num">5</td><td>MDX3_P1 (D4+)</td><td class="center">→</td><td class="num">7</td><td><span class="wire w-brown">白 / 棕</span></td><td>BI_DD+</td></tr>
+<tr><td>Pair 4</td><td class="num">6</td><td>MDX3_N1 (D4−)</td><td class="center">→</td><td class="num">8</td><td><span class="wire w-brown">棕</span></td><td>BI_DD−</td></tr>
+<tr><td>Pair 3</td><td class="num">7</td><td>MDX2_P1 (D3+)</td><td class="center">→</td><td class="num">4</td><td><span class="wire w-blue">蓝</span></td><td>BI_DC+</td></tr>
+<tr><td>Pair 3</td><td class="num">8</td><td>MDX2_N1 (D3−)</td><td class="center">→</td><td class="num">5</td><td><span class="wire w-blue">白 / 蓝</span></td><td>BI_DC−</td></tr>
+<tr><td>屏蔽</td><td class="center">金属外壳</td><td>线缆屏蔽</td><td class="center">→</td><td class="center">Shield</td><td>—</td><td>排扰线引到 RJ45 屏蔽</td></tr>
+</table>
+
+<div class="callout">
+  <strong>线缆制作要点</strong>
+  <ul class="note-list">
+    <li><strong>两端接头</strong>：M12 X-coded <em>公头</em>（IP67）→ RJ45 <em>公头</em>（8P8C，建议屏蔽款，金属外壳 FTP/STP）。</li>
+    <li><strong>线材</strong>：4 对屏蔽双绞，AWG 24–26，特性阻抗 100 Ω ±15%。CAT5e 在 1 GbE / 100 m 内够用；CAT6 在强电磁干扰环境下更稳。</li>
+    <li><strong>屏蔽</strong>：两端 360° 屏蔽接通 — M12 端走金属外壳，RJ45 端走金属屏蔽外壳。屏蔽把主机机壳和 PBx-A1 机壳连起来，配合 Power 连接器上的 GND_EARTH，形成完整的接地参考。</li>
+    <li><strong>出厂前必测</strong>：每根线缆必须通过通断 + 线序测试，再做一次 1 GbE 链路自适应验证。最常见的接线错误是 Pair 3/4（M12 pin 5–8 到 RJ45 pin 4,5,7,8）接反 — 重点排查这里。</li>
+    <li><strong>成品替代</strong>：Phoenix Contact、HARTING、Binder、Amphenol、Wago 等都有按此接线图出厂的现成转接线。室内 / 固定安装选 PVC 护套；车规 / 工业 / 拖链场合选 PUR 或 TPE。</li>
+  </ul>
+</div>
+
+<h2>GNSS 与 GMSL 相机（Fakra）</h2>
+<table class="dt">
+<tr><th>端口</th><th>符号</th><th>说明</th></tr>
+<tr><td>GNSS 1 / GNSS 2</td><td>GNSS_RF</td><td>GNSS 信号与天线偏置（5 V，≤100 mA）</td></tr>
+<tr><td>GNSS 1 / GNSS 2</td><td>GND</td><td>线缆屏蔽</td></tr>
+<tr><td>GMSL 1 / GMSL 2</td><td>GMSL_CAM</td><td>相机供电与信号（典型 12 V，限流 600 mA）</td></tr>
+<tr><td>GMSL 1 / GMSL 2</td><td>GND</td><td>线缆屏蔽</td></tr>
+</table>
+
+<h2>推荐对插连接器 / 线束</h2>
+<div class="callout warn">
+  <strong>Standard 版本：对插连接器型号未最终确定</strong>
+  板端连接器是 <strong>M12 圆形金属</strong>（见上方实拍），但 Power / COM1 / COM2 / Ethernet 各自的具体厂家型号还在锁定。
+  在最终确认之前，请先按上面的线色与引脚数选择对应引脚数的 M12 对插侧，并依据线色做线束。下一版会补齐；
+  如果你那边已经有候选型号，丢到 <code>../uploads/</code>。
+</div>
+
+<footer class="doc">
+  <span><a href="01_product_overview.html">&larr; 概览</a></span>
+  <span><a href="03_pinout_slim.html">下一页：Slim Pinout &rarr;</a></span>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>01 · 产品概览 — PBx-A1 Reference Design（中文）</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc">
+  <div class="crumbs"><a href="index.html">中文首页</a> &rsaquo; 01 · 产品概览</div>
+  <h1>产品概览</h1>
+  <div class="sub">PBx-A1 是什么，以及两种 variant 共享的部分。</div>
+</header>
+
+<nav class="navstrip">
+  <a href="index.html">首页</a>
+  <a class="current" href="01_product_overview.html">01 概览</a>
+  <a href="02_pinout_standard.html">02 Standard</a>
+  <a href="03_pinout_slim.html">03 Slim</a>
+  <a href="04_wiring_example_S100.html">04 接线示例</a>
+  <a href="05_variant_comparison.html">05 差异总结</a>
+  <a href="06_workflow_steps.html">06 步骤</a>
+  <a href="07_calibration.html">07 标定</a>
+</nav>
+
+<h2>产品简介</h2>
+<ul>
+  <li><strong>传感器组合</strong>：双三频 RTK GNSS（LG290P + ZED-X20P）+ 6 轴 IMU + 最多 4 路 GMSL2 全局快门相机。</li>
+  <li><strong>融合后端</strong>：<strong>xFusion 图优化</strong> — 滑窗 factor graph，非线性 MAP 联合求解（Ceres / GTSAM 一类的求解器）。<em>不是</em> EKF，<em>不是</em>松耦合后处理。</li>
+  <li><strong>紧耦合输入（原始观测层联合）</strong>：GNSS 原始观测（伪距 / 载波相位 / Doppler）· RTK correction 数据流（RTCM 3.x）· 视觉惯性里程计（VIO）因子 · IMU 预积分 / dead reckoning。可选轮速里程。</li>
+  <li><strong>性能（室外 RTK）</strong>：xFusion 最佳性能下水平 <strong>1 cm + 1 ppm</strong>（datasheet）；纯 xRTK 模式 0.6 cm RMS 水平；高规 GNSS 芯片下可逼近 0.5 cm。</li>
+  <li><strong>性能（室内 / GNSS-denied）</strong>：漂移以<strong>距离</strong>而非时间为界 — 0.2 % 量级（UDR &lt; 0.75 %、ADR &lt; 0.4 %、HDR &lt; 0.05 %，均为占行驶距离的百分比）。姿态输出 200 Hz，解算延迟 50 ms。</li>
+  <li><strong>时间戳</strong>：所有输出（姿态、图像流、原始观测）都带 PPS 对齐的绝对时间，方便下游感知直接消费。</li>
+  <li><strong>两个 variant</strong>：<span class="pill std">Standard</span> 与 <span class="pill slim">Slim</span> 共享同一融合内核与同一 COM1 信号集；差异只在 COM2 连接器、以太网连接器与 DC 电源入口 — 见 <a href="05_variant_comparison.html">05 页</a>。</li>
+</ul>
+
+<h2>SKU 范围</h2>
+<table class="dt">
+<tr><th>产品</th><th>SKU</th><th>说明</th><th>本包覆盖</th></tr>
+<tr><td>PBx-A1 OEM Board</td><td><code>XF-CB-PBXA1_2_02A</code></td><td>Standard PBx · 4 × GMSL</td><td><span class="pill std">Standard</span>（02 页）</td></tr>
+<tr><td>PBx-A1 OEM Board</td><td><code>XF-CB-PBXA1_2_02B</code></td><td>2 × MIPI + 2 × GMSL</td><td><small style="color:var(--muted)">本包不覆盖</small></td></tr>
+<tr><td>PBx-A1 OEM Board</td><td><code>XF-CB-PBXA1_2_03A</code></td><td>Slim PBx · 4 × GMSL（Pandag 重设计）</td><td><span class="pill slim">Slim</span>（03 页）</td></tr>
+</table>
+
+<h2>系统拓扑</h2>
+<figure class="connector-fig">
+  <object type="image/svg+xml" data="../assets/system_topology_cn.svg" aria-label="PBx-A1 系统拓扑图" style="width:100%;max-width:1320px"></object>
+  <figcaption>最多 4 × GMSL2 全局快门相机 + 双三频 RTK GNSS + 6 轴 IMU → xFusion 图优化紧耦合 → 时间戳化的姿态、图像流、PPS、原始观测，经 CAN-FD / UART / GbE 输出。</figcaption>
+</figure>
+
+<h2>传感器融合引擎</h2>
+<ul>
+  <li>三频 RTK GNSS 接收机 × 2（GPS / GLONASS / Galileo / BeiDou + QZSS、SBAS）— LG290P + ZED-X20P</li>
+  <li>6 轴 IMU：三轴加速度计 + 三轴陀螺仪 @ 200 Hz</li>
+  <li>最多 4 × GMSL2 相机用于视觉惯性里程计（VIO）</li>
+  <li><strong>xFusion · 图优化紧耦合</strong>：GNSS 原始观测、RTCM 修正、IMU 预积分 / dead reckoning、VIO 视觉因子都作为因子建在滑窗 factor graph 上，由非线性 MAP 联合求解（Ceres / GTSAM 一类的求解器）。各传感器之间不丢信息 — 这<em>不是</em> EKF，也<em>不是</em>松耦合后处理。解算延迟 50 ms，姿态输出 200 Hz。</li>
+  <li>可选轮速里程计输入，进一步收紧 UDR / ADR / HDR 边界。</li>
+</ul>
+
+<h2>相机子系统 — GMSL2 3 MP 全局快门 RGB</h2>
+<p>Standard 与 Slim 4×GMSL SKU 最多可挂 4 路高带宽 GMSL2 相机通道。每路输出未压缩 YUV，支持硬件多机时序同步与外部触发 — 直接对接具身智能、感知场景。</p>
+<table class="dt">
+<tr><th>参数</th><th>取值</th></tr>
+<tr><td>Sensor</td><td>RGGB Bayer · RGB</td></tr>
+<tr><td>输出分辨率</td><td>2064 H × 1552 V（约 3.2 MP）</td></tr>
+<tr><td>帧率</td><td>30 fps @ 全分辨率 · 突发最高 125 fps</td></tr>
+<tr><td>快门</td><td>Global Shutter（全局快门）</td></tr>
+<tr><td>输出位深</td><td>RAW 12-bit / 10-bit / 8-bit · 未压缩 YUV 输出</td></tr>
+<tr><td>HDR</td><td>本 SKU 不支持</td></tr>
+<tr><td>相机接口</td><td>GMSL2（Maxim / ADI SerDes）</td></tr>
+<tr><td>相机端连接器</td><td>Amphenol Fakra · Z-coded</td></tr>
+<tr><td>工作温度</td><td>−20 ~ +70 °C</td></tr>
+<tr><td>机械</td><td>25 × 25 × 32.12 mm · &lt; 50 g</td></tr>
+<tr><td>关键特性</td><td>未压缩 YUV 输出 · Global Shutter · 低延时 · 支持外触发 · 多相机硬件同步</td></tr>
+<tr><td>典型应用</td><td>具身智能 — AMR、自主移动机器人、室内外导航栈</td></tr>
+</table>
+
+<h3>参考装配 — PBx-A1 Standard + 双相机支架</h3>
+<p>Standard 板与 2 × GMSL2 相机配 Fixposition 铝合金双目支架的完整集成实拍。Fakra（Z-coded）相机线直接接到 PBx-A1 的两个 GMSL 相机口；基线由支架几何固定，保证整批车 / 机器人的 VIO 标定可重复。</p>
+<div class="pcb-preview">
+  <figure>
+    <img src="../uploads/pbx_with_cameras_assembly.jpg" alt="PBx-A1 Standard + 2 × GMSL2 相机 + Fixposition 双目支架">
+    <figcaption>俯拍视角 — 下方是 Standard PBx-A1 PCB，上方是带 2 × GMSL2 相机的 Fixposition 铝合金双目支架。4 根 Fakra（Z-coded）线直接接到 PBx-A1 的 GMSL 相机口。</figcaption>
+  </figure>
+  <figure>
+    <img src="../uploads/pbx_with_cameras_size_comparison.jpg" alt="PBx-A1 + 支架手持尺寸对比">
+    <figcaption>尺寸参照 — PBx + 双目支架整套装配一只手可握。支架本体印 "FIXPOSITION"，PCB 放在粉色防静电海绵上。</figcaption>
+  </figure>
+</div>
+
+<p style="margin-top:8px"><small>相机部署文档（安装、标定、触发布线）：<a href="https://autosensee.feishu.cn/docx/AEo9di6oXo3ZyCxAzm6cF6ncnEf" target="_blank" rel="noopener">autosensee.feishu.cn — 相机使用文档 &nearr;</a></small></p>
+
+<h2>关键性能（xFusion）</h2>
+<table class="dt">
+<tr><th>参数</th><th>条件</th><th>取值</th></tr>
+<tr><td>解算延迟</td><td>—</td><td>50 ms</td></tr>
+<tr><td>水平定位精度</td><td>最佳性能下</td><td>1.0 cm + 1 ppm</td></tr>
+<tr><td>垂直定位精度</td><td>最佳性能下</td><td>1.0 cm + 1 ppm</td></tr>
+<tr><td>有 GNSS 信号下速度</td><td>最大可操作</td><td>30 m/s</td></tr>
+<tr><td>GNSS 失锁时速度</td><td>最大可操作</td><td>20 m/s</td></tr>
+<tr><td>姿态精度</td><td>—</td><td>&lt; 0.4°</td></tr>
+<tr><td>捕获时间</td><td>冷 / 热 / 辅助</td><td>25 s / 2 s / 2 s</td></tr>
+</table>
+
+<h2>推荐工作条件（两种 variant 通用）</h2>
+<p>除非另有说明，典型测量条件为 VCC = 12.0 V，VIO = 3.3 V，T = 25 °C。</p>
+<table class="dt">
+<tr><th>参数</th><th>符号</th><th>Min</th><th>Typ</th><th>Max</th><th>单位</th></tr>
+<tr><td>供电电压</td><td>VCC</td><td>9</td><td>—</td><td>36</td><td>V</td></tr>
+<tr><td>工作电流（GNSS 捕获 + 融合）</td><td>ICC</td><td>550</td><td>750</td><td>950</td><td>mA</td></tr>
+<tr><td>数字 IO 输入电压范围</td><td>VIN</td><td>0</td><td>—</td><td>3.3</td><td>V</td></tr>
+<tr><td>高电平输入</td><td>VIH</td><td>2.45</td><td>—</td><td>3.3</td><td>V</td></tr>
+<tr><td>低电平输入</td><td>VIL</td><td>0</td><td>—</td><td>0.8</td><td>V</td></tr>
+<tr><td>5V_OUT 输出电流限</td><td>I5V_EXT</td><td>—</td><td>—</td><td>500</td><td>mA</td></tr>
+</table>
+
+<h2>绝对最大额定值（两种 variant 通用）</h2>
+<table class="dt">
+<tr><th>参数</th><th>Min</th><th>Max</th><th>单位</th></tr>
+<tr><td>电源电压 VCC（带反接保护）</td><td>-0.3</td><td>40</td><td>V</td></tr>
+<tr><td>数字 IO 引脚电压 VIO</td><td>-0.3</td><td>3.6</td><td>V</td></tr>
+<tr><td>CAN 总线电压（CANH / CANL）</td><td>-42</td><td>42</td><td>V</td></tr>
+<tr><td>GMSL2 相机电压 VCAM</td><td>-0.3</td><td>20</td><td>V</td></tr>
+<tr><td>RS-232 输入电压</td><td>-25</td><td>25</td><td>V</td></tr>
+<tr><td>RS-485 电压</td><td>-24</td><td>24</td><td>V</td></tr>
+<tr><td>存储温度</td><td>-40</td><td>90</td><td>°C</td></tr>
+<tr><td>工作温度（非冷凝）</td><td>-40</td><td>85</td><td>°C</td></tr>
+<tr><td>性能保证温度</td><td>0</td><td>50</td><td>°C</td></tr>
+</table>
+
+<h2>机械</h2>
+<table class="dt">
+<tr><th>Variant</th><th>外形尺寸</th><th>重量</th><th>安装</th></tr>
+<tr><td><span class="pill std">Standard</span></td><td>180 × 105 × 51 mm</td><td>623 g</td><td>法兰式安装孔</td></tr>
+<tr><td><span class="pill slim">Slim</span></td><td><span class="tbd">TBD</span></td><td><span class="tbd">TBD</span></td><td><span class="tbd">TBD</span></td></tr>
+</table>
+
+<h2>接口集合（共用）</h2>
+<ul>
+  <li>UART：RS-232（Standard 的 COM2）与 3.3V TTL（两者的 COM1）</li>
+  <li>Ethernet 1 GbE：TCP/IP、UDP、NTP、EtherCAT</li>
+  <li>CAN：CANopen、ISObus、J1939、NMEA 2000、CAN FD</li>
+  <li>时钟脉冲 PPS × 2，外部时间标记 EXTINT</li>
+  <li>6 × GPIO（3.3 V TTL，内置下拉）</li>
+</ul>
+
+<h2>合规（目标）</h2>
+<ul>
+  <li>RoHS（无铅，2015/863/EU）</li>
+  <li>绿色环保（无卤）</li>
+  <li>欧盟无线电设备指令 2014/53/EU</li>
+  <li>在 ISO/TS 16949 认证产线生产</li>
+  <li>CE、WEEE、FCC、UKCA</li>
+</ul>
+
+<div class="callout">
+  <strong>相关文档</strong>
+  <ul class="note-list">
+    <li>PBx-A1 集成手册</li>
+    <li>PBx-A1 产品宣传单</li>
+    <li>PBx-A1 快速上手指南</li>
+  </ul>
+  最终版本放进 <code>../uploads/</code>，下一版会引用。
+</div>
+
+<footer class="doc">
+  <span><a href="index.html">&larr; 首页</a></span>
+  <span><a href="02_pinout_standard.html">下一页：Standard Pinout &rarr;</a></span>
+</footer>
+</div>
+</body>
+</html>

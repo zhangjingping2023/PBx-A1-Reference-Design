@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 540" width="820" height="540" font-family="-apple-system,Segoe UI,Roboto,sans-serif">
+<style>
+.housing{fill:#1f2532;stroke:#0a0d14;stroke-width:1.5}
+.pin-num{font-size:11px;font-weight:700;fill:#1f2532;text-anchor:middle;dominant-baseline:central}
+.lead{stroke:#9aa3b3;stroke-width:0.8;fill:none}
+.sig{font-size:11.5px;font-weight:700;dominant-baseline:central}
+.title{font-size:14px;font-weight:700;fill:#1f2532}
+.subtitle{font-size:10.5px;fill:#5b6577}
+.legend{font-size:9.5px;fill:#5b6577}
+.frame{fill:none;stroke:#dde2ea;stroke-width:1}
+.pin-pad{fill:#caa75a;stroke:#7a5a20;stroke-width:0.8}
+.pill{stroke-width:0.8}
+</style>
+<rect class="frame" x="0.5" y="0.5" width="819" height="539" rx="8"/>
+<text class="title" x="20" y="26">Slim · Ethernet · RJ45 (8P8C, T568B colour code)</text>
+<text class="subtitle" x="20" y="44">View from cable mating face · 1000BASE-T full-duplex, auto-MDI/MDI-X</text>
+<path class="housing" d="M 260.0 90.0 L 560.0 90.0 L 560.0 160.0 L 422 170.0 L 398 170.0 L 260.0 160.0 Z"/>
+<rect class="pin-pad" x="302.0" y="98.0" width="6" height="26" rx="1"/>
+<text class="pin-num" x="305.0" y="82.0">1</text>
+<rect class="pin-pad" x="332.0" y="98.0" width="6" height="26" rx="1"/>
+<text class="pin-num" x="335.0" y="82.0">2</text>
+<rect class="pin-pad" x="362.0" y="98.0" width="6" height="26" rx="1"/>
+<text class="pin-num" x="365.0" y="82.0">3</text>
+<rect class="pin-pad" x="392.0" y="98.0" width="6" height="26" rx="1"/>
+<text class="pin-num" x="395.0" y="82.0">4</text>
+<rect class="pin-pad" x="422.0" y="98.0" width="6" height="26" rx="1"/>
+<text class="pin-num" x="425.0" y="82.0">5</text>
+<rect class="pin-pad" x="452.0" y="98.0" width="6" height="26" rx="1"/>
+<text class="pin-num" x="455.0" y="82.0">6</text>
+<rect class="pin-pad" x="482.0" y="98.0" width="6" height="26" rx="1"/>
+<text class="pin-num" x="485.0" y="82.0">7</text>
+<rect class="pin-pad" x="512.0" y="98.0" width="6" height="26" rx="1"/>
+<text class="pin-num" x="515.0" y="82.0">8</text>
+<path class="lead" d="M 305.0 165.0 L 305.0 216 L 248 216"/>
+<rect class="pill" x="240" y="218" width="340" height="24" rx="12" fill="#ffd9b5" stroke="#ffd9b5"/><text class="sig" x="252" y="230" text-anchor="start" fill="#1f2532">1. TX+</text><text class="sig" x="568" y="230" text-anchor="end" fill="#1f2532" font-size="10" opacity="0.85" font-weight="500">Pair A · Wh/Orange</text>
+<path class="lead" d="M 335.0 165.0 L 335.0 252 L 248 252"/>
+<rect class="pill" x="240" y="254" width="340" height="24" rx="12" fill="#e88438" stroke="#e88438"/><text class="sig" x="252" y="266" text-anchor="start" fill="#1f2532">2. TX−</text><text class="sig" x="568" y="266" text-anchor="end" fill="#1f2532" font-size="10" opacity="0.85" font-weight="500">Pair A · Orange</text>
+<path class="lead" d="M 365.0 165.0 L 365.0 288 L 248 288"/>
+<rect class="pill" x="240" y="290" width="340" height="24" rx="12" fill="#b5e8c8" stroke="#b5e8c8"/><text class="sig" x="252" y="302" text-anchor="start" fill="#1f2532">3. RX+</text><text class="sig" x="568" y="302" text-anchor="end" fill="#1f2532" font-size="10" opacity="0.85" font-weight="500">Pair B · Wh/Green</text>
+<path class="lead" d="M 395.0 165.0 L 395.0 324 L 248 324"/>
+<rect class="pill" x="240" y="326" width="340" height="24" rx="12" fill="#1c5fbf" stroke="#1c5fbf"/><text class="sig" x="252" y="338" text-anchor="start" fill="#ffffff">4. BI_DC+</text><text class="sig" x="568" y="338" text-anchor="end" fill="#ffffff" font-size="10" opacity="0.85" font-weight="500">Pair C · Blue</text>
+<path class="lead" d="M 425.0 165.0 L 425.0 360 L 248 360"/>
+<rect class="pill" x="240" y="362" width="340" height="24" rx="12" fill="#bcdcf2" stroke="#bcdcf2"/><text class="sig" x="252" y="374" text-anchor="start" fill="#1f2532">5. BI_DC−</text><text class="sig" x="568" y="374" text-anchor="end" fill="#1f2532" font-size="10" opacity="0.85" font-weight="500">Pair C · Wh/Blue</text>
+<path class="lead" d="M 455.0 165.0 L 455.0 396 L 248 396"/>
+<rect class="pill" x="240" y="398" width="340" height="24" rx="12" fill="#1fa260" stroke="#1fa260"/><text class="sig" x="252" y="410" text-anchor="start" fill="#ffffff">6. RX−</text><text class="sig" x="568" y="410" text-anchor="end" fill="#ffffff" font-size="10" opacity="0.85" font-weight="500">Pair B · Green</text>
+<path class="lead" d="M 485.0 165.0 L 485.0 432 L 248 432"/>
+<rect class="pill" x="240" y="434" width="340" height="24" rx="12" fill="#d4b88f" stroke="#d4b88f"/><text class="sig" x="252" y="446" text-anchor="start" fill="#1f2532">7. BI_DD+</text><text class="sig" x="568" y="446" text-anchor="end" fill="#1f2532" font-size="10" opacity="0.85" font-weight="500">Pair D · Wh/Brown</text>
+<path class="lead" d="M 515.0 165.0 L 515.0 468 L 248 468"/>
+<rect class="pill" x="240" y="470" width="340" height="24" rx="12" fill="#7a4a1a" stroke="#7a4a1a"/><text class="sig" x="252" y="482" text-anchor="start" fill="#ffffff">8. BI_DD−</text><text class="sig" x="568" y="482" text-anchor="end" fill="#ffffff" font-size="10" opacity="0.85" font-weight="500">Pair D · Brown</text>
+<text class="legend" x="20" y="526">Pin label background = wire colour · Shielded CAT5e+ recommended; CAT6 for runs &gt; 30 m</text>
+</svg>

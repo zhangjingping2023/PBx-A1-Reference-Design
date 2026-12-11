@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" font-family="-apple-system,Segoe UI,Roboto,PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif">
+<style>
+.frame{fill:none;stroke:#dde2ea;stroke-width:1}
+.bg{fill:#fafbfd}
+.title{font-size:14px;font-weight:700;fill:#1f2532}
+.sub{font-size:11px;fill:#5b6577}
+.lbl{font-size:11px;font-weight:700;fill:#1f2532}
+.lbl-sub{font-size:10px;fill:#5b6577}
+.lbl-axis-x{font-size:11px;font-weight:700;fill:#d32f2f}
+.lbl-axis-y{font-size:11px;font-weight:700;fill:#0d8a5d}
+.lbl-axis-z{font-size:11px;font-weight:700;fill:#1c5fbf}
+.stage{fill:#ffffff;stroke:#dde2ea;stroke-width:1;rx:10}
+.stage-num{fill:#1c5fbf;rx:50%}
+.stage-num-text{font-size:14px;font-weight:800;fill:#fff;text-anchor:middle;dominant-baseline:central}
+.stage-title{font-size:12px;font-weight:700;fill:#1f2532}
+.stage-sub{font-size:9.5px;fill:#5b6577}
+.flow-arrow{stroke:#384256;stroke-width:3;fill:none}
+.tree-line{stroke:#9aa3b3;stroke-width:1.5;fill:none}
+.tree-node{fill:#fff;stroke:#1c5fbf;stroke-width:1.5;rx:8}
+.tree-node-root{fill:#1c5fbf;stroke:#0a2a5e;stroke-width:1.5;rx:8}
+.tree-node-cand{fill:#fff;stroke:#9aa3b3;stroke-width:1.5;stroke-dasharray:4 3;rx:8}
+.tree-text{font-size:12px;font-weight:700;fill:#1f2532;text-anchor:middle;dominant-baseline:central}
+.tree-text-w{fill:#fff}
+.tree-edge-label{font-size:9px;fill:#5b6577}
+</style>
+
+<rect class="frame bg" x="0.5" y="0.5" width="1199" height="359" rx="10"/>
+<text class="title" x="20" y="28">坐标系约定（MP001 平台示例）</text>
+<text class="sub" x="20" y="48">三个关键 frame：vehicle (FLU) → IMU1 body (含 +4.87° pitch) → 各 sensor body。下面是俯视 + 侧视的轴向。</text>
+<defs><marker id="arr2" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#384256"/></marker></defs>
+<rect class="stage" x="70" y="120" width="220" height="200"/><text class="stage-title" x="180" y="142" text-anchor="middle">vehicle (FLU 右手系)</text><line x1="180" y1="200" x2="180" y2="145" stroke="#d32f2f" stroke-width="2.5" marker-end="url(#arr2)"/><text class="lbl-axis-x" x="180" y="139" text-anchor="middle">+X 车前</text><line x1="180" y1="200" x2="125" y2="200" stroke="#0d8a5d" stroke-width="2.5" marker-end="url(#arr2)"/><text class="lbl-axis-y" x="115" y="204" text-anchor="middle">+Y 车左</text><line x1="180" y1="200" x2="180" y2="200" stroke="#1c5fbf" stroke-width="2.5" marker-end="url(#arr2)"/><text class="lbl-axis-z" x="180" y="204" text-anchor="middle">+Z 朝天 ⊙</text><circle cx="180" cy="200" r="4" fill="#1f2532"/>
+<text class="lbl-axis-z" x="180" y="207" text-anchor="middle">+Z ⊙</text>
+<text class="lbl-sub" x="180" y="310" text-anchor="middle">俯视图（+Z 朝外）</text>
+<rect class="stage" x="490" y="120" width="220" height="200"/><text class="stage-title" x="600" y="142" text-anchor="middle">IMU1 body（俯视，pitch 0°）</text><line x1="600" y1="200" x2="655" y2="200" stroke="#d32f2f" stroke-width="2.5" marker-end="url(#arr2)"/><text class="lbl-axis-x" x="665" y="204" text-anchor="middle">+IMU_X 车右</text><line x1="600" y1="200" x2="600" y2="145" stroke="#0d8a5d" stroke-width="2.5" marker-end="url(#arr2)"/><text class="lbl-axis-y" x="600" y="139" text-anchor="middle">+IMU_Y 车前</text><line x1="600" y1="200" x2="600" y2="200" stroke="#1c5fbf" stroke-width="2.5" marker-end="url(#arr2)"/><text class="lbl-axis-z" x="600" y="204" text-anchor="middle">+IMU_Z 朝天 ⊙</text><circle cx="600" cy="200" r="4" fill="#1f2532"/>
+<text class="lbl-axis-z" x="600" y="207" text-anchor="middle">+Z ⊙</text>
+<text class="lbl-sub" x="600" y="310" text-anchor="middle">IMU_X = -Y_v · IMU_Y = +X_v</text>
+<rect class="stage" x="910" y="120" width="220" height="200"/>
+<text class="stage-title" x="1020" y="142" text-anchor="middle">IMU1 body（侧视，+4.87° pitch）</text>
+<line x1="940" y1="200" x2="1100" y2="200" stroke="#c4cfde" stroke-width="1" stroke-dasharray="3 3"/>
+<text class="lbl-sub" x="1102" y="203">车体水平</text>
+<line x1="950.2527081334136" y1="194.05733416073048" x2="1089.7472918665862" y2="205.94266583926952" stroke="#384256" stroke-width="3"/>
+<text class="lbl-sub" x="1097.7472918665862" y="209.94266583926952">板面</text>
+<line x1="1020" y1="200" x2="1079.2851980865985" y2="205.0512659633791" stroke="#0d8a5d" stroke-width="2.5" marker-end="url(#arr2)"/>
+<text class="lbl-axis-y" x="1094.7725626799277" y="203.34839925534257" text-anchor="middle">+IMU_Y</text>
+<line x1="1020" y1="200" x2="1025.0512659633791" y2="140.71480191340163" stroke="#1c5fbf" stroke-width="2.5" marker-end="url(#arr2)"/>
+<text class="lbl-axis-z" x="1017.0512659633791" y="134.71480191340163" text-anchor="middle">+IMU_Z</text>
+<path d="M 1050 200 A 30 30 0 0 0 1049.8916965142512 197.45314321174163" stroke="#b76800" stroke-width="1.5" fill="none"/>
+<text x="1060" y="194" font-size="11" fill="#b76800" font-weight="700">+4.87°</text>
+<text class="lbl-sub" x="1020" y="310" text-anchor="middle">绕 IMU_X 转 +0.0850 rad</text>
+</svg>

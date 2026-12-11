@@ -1,0 +1,161 @@
+<?xml version="1.0"?>
+<!-- ================================================================ -->
+<!--  食铁兽 PBX-A1 割草机 MP001 · URDF/Xacro 源文件                    -->
+<!--                                                                   -->
+<!--  PBX 序列号 : xf-a0e400                                            -->
+<!--  Build tag  : MP001 (产品代号 MP001, board upright)                -->
+<!--  Companion  : xf-a0e400_MP001_tfs.yaml                              -->
+<!--                                                                   -->
+<!--  ============================================================= -->
+<!--  设计基准 (跟 yaml 头部一致, 必读)                                 -->
+<!--  ============================================================= -->
+<!--    PBX 原点 ≡ IMU1 芯片位置 ≡ VRTK 参考点  (三者完全重合)          -->
+<!--    所以本 URDF 里 vrtk_link 原点 = IMU1 芯片位置                     -->
+<!--    所有 base_link↔sensor 数都是从 IMU1 直接量出来的 actual 坐标       -->
+<!--    (含板子 +4.87° pitch),不再叠加 IMU1↔VRTK 12.4/43.8/35.5 mm 偏移   -->
+<!--                                                                   -->
+<!--  ============================================================= -->
+<!--  约定                                                            -->
+<!--  ============================================================= -->
+<!--    base_link 原点 = 前轴中点 (两个前驱动轮中心连线的中点)            -->
+<!--    base_link 坐标轴 = FLU 右手系 (+X 车头, +Y 车左, +Z 朝天)         -->
+<!--    vrtk_link 坐标轴 = IMU1 body (含 +4.87° pitch):                  -->
+<!--                       IMU_X = 车右, IMU_Y = 车前(略斜上), IMU_Z 略斜后 -->
+<!--                                                                   -->
+<!--  ============================================================= -->
+<!--  vrtk_link → base_link 6-DOF (核心 transform)                      -->
+<!--  ============================================================= -->
+<!--                                                                   -->
+<!--  xyz (m) = WS_CENTER 在 actual IMU body 下的坐标 (MP001 yaml 表里查) -->
+<!--          = (+0.00926, +0.82219, -0.23492)                          -->
+<!--                                                                   -->
+<!--  rpy (rad) = (0, +0.0850, +π/2)                                    -->
+<!--    roll = 0       板正装, 没有 LH→RH 镜像                          -->
+<!--    pitch = +0.0850 抵消板子 +4.87° pitch 让 base_Z 朝真正"车上"     -->
+<!--    yaw = +π/2     把 IMU_Y(车前) 旋到 base_X(车前)                  -->
+<!--                                                                   -->
+<!--  数学验证 R_vrtk_to_base = Rz(π/2) · Ry(0.0850) · Rx(0):           -->
+<!--    base_X 在 vrtk 下 = ( 0,      0.9964, -0.0849)  ← 车前(略斜下)   -->
+<!--    base_Y 在 vrtk 下 = (-1,      0,       0     )  ← 车左 = -IMU_X  -->
+<!--    base_Z 在 vrtk 下 = ( 0,      0.0849,  0.9964)  ← 车上(略斜后)   -->
+<!--                                                                   -->
+<!--  ============================================================= -->
+<!--  跟 FP 驱动衔接(launch 文件配合)                                 -->
+<!--  ============================================================= -->
+<!--    FP 后台 POI 配置 = 全 0 (POI ≡ VRTK)                             -->
+<!--    launch 里加 static_transform_publisher                          -->
+<!--        odom → vrtk_link  identity (0 0 0  0 0 0)                  -->
+<!--    把 FP 驱动 publish 的 odom 子树接到本 URDF 这棵树上               -->
+<!--                                                                   -->
+<!--  双目相机光学约定 ROS 标准 (+X 右, +Y 下, +Z 朝前), 由 FP 驱动按     -->
+<!--    MP001 yaml 中 IMU1__CAM1/CAM2 标定值自动 publish 到 FP_CAM1/2,    -->
+<!--    本 URDF 不再 declare camera 或 _optical 子 frame。                -->
+<!--                                                                   -->
+<!-- ================================================================ -->
+<!--  外参表 (在 base_link 下, FLU 系, 单位米/弧度)                       -->
+<!-- ================================================================ -->
+<!--                                                                   -->
+<!--  Frame 名             | xyz (m)                       | rpy (rad)    -->
+<!--  =====================|===============================|============= -->
+<!--  base_link            | (0, 0, 0)                     | (0, 0, 0)    -->
+<!--  livox_frame  (LiDAR) | (-0.14022,  0.00000, +0.36374)| (0, 0, π/2)  -->
+<!--  gnss_left            | (-0.64672, +0.20050, +0.29155)| (0, 0, 0)    -->
+<!--  gnss_right           | (-0.64672, -0.20050, +0.29155)| (0, 0, 0)    -->
+<!--  middle_rear_cam_link | (-0.94687,  0.00000, +0.21110)| (0, 0, π)    -->
+<!--  ..._optical_link     | wrt rear_cam_link             | (-π/2,0,-π/2)-->
+<!--                                                                   -->
+<!--  几何自检                                                          -->
+<!--    GNSS 基线 |gnss_left.y - gnss_right.y| = 401.00 mm  ✓           -->
+<!--    LiDAR Z = +0.36374 vs IMU 反推 +0.35075 差 +13 mm,待现场核        -->
+<!--    Fisheye Z = +0.21110 跟 yaml 注释 actual z=+0.05572 m 不一致      -->
+<!--                差 -156 mm,沿 base_X 偏 -0.94687 也跟 yaml -0.10237 m  -->
+<!--                差 845 mm,这两个数都是历史 CAD 测量,待现场重核        -->
+<!--                                                                   -->
+<!--  本 URDF 中 *不* declare,由 FP 驱动 publish 的 frame                 -->
+<!--    FP_IMUH                PBX 主用 IMU(水平投影后)                    -->
+<!--    FP_VRTK                PBX 板参考点                                -->
+<!--    FP_CAM1, FP_CAM2       双目相机光心(= yaml 里 CAM1 / CAM2)         -->
+<!--    FP_POI, FP_POISH       车体跟踪点(POI 配置 = 0 后 ≡ FP_VRTK)        -->
+<!--    FP_ECEF, FP_ENU0       全局 / 局部参考                              -->
+<!-- ================================================================ -->
+<robot name="mower_robot" xmlns:xacro="http://ros.org/wiki/xacro">
+
+    <!-- ========================================== -->
+    <!-- 1. 定义全局属性                              -->
+    <!-- ========================================== -->
+    <xacro:property name="PI" value="3.1415926535897931" />
+
+    <!-- ========================================== -->
+    <!-- 2. 定义车体核心坐标系  (= 前轴中点, FLU 右手系) -->
+    <!-- ========================================== -->
+    <link name="base_link">
+        <!-- 可以在这里添加车体的 visual 和 collision 属性 -->
+    </link>
+
+
+    <!-- ========================================== -->
+    <!-- 3. 连接 Fixposition VRTK                    -->
+    <!--    MP001: IMU1 ≡ VRTK ≡ PBX 原点              -->
+    <!--    vrtk_link → base_link 走 yaml 表里的       -->
+    <!--    WS_CENTER actual 坐标 + Rz(π/2)·Ry(0.085)  -->
+    <!-- ========================================== -->
+    <link name="vrtk_link" />
+    <joint name="vrtk_to_base" type="fixed">
+        <parent link="vrtk_link"/>
+        <child  link="base_link"/>
+        <!-- xyz: WS_CENTER 在 actual IMU body 下的位置 (前轴中点) -->
+        <!-- rpy: roll=0; pitch=+0.0850 抵消板子翘起; yaw=+π/2 把 IMU_Y 旋到 base_X -->
+        <origin xyz="0.00926 0.82219 -0.23492"
+                rpy="0 0.0850 ${PI/2}" />
+    </joint>
+
+
+    <!-- ========================================== -->
+    <!-- 4. 连接 LiDAR 设备                           -->
+    <!--    base_link → livox_frame (Livox 内部 TF 的根) -->
+    <!-- ========================================== -->
+    <link name="livox_frame" />
+    <joint name="base_to_lidar_joint" type="fixed">
+        <parent link="base_link"/>
+        <child  link="livox_frame"/>
+        <!-- ⚠️ Z=+0.36374 vs MP001 yaml actual z=+0.12646 折算到 base 后 +0.35075,差 +13 mm,待现场核 -->
+        <origin xyz="-0.14022 0.00000 0.36374" rpy="0 0 ${PI/2}" />
+    </joint>
+
+    <!-- ============================================================= -->
+    <!--  5. 鱼眼摄像头 (Pandag 自己的相机, 车体后部, 中线上)               -->
+    <!--     朝向: 朝车后 (yaw=π)                                        -->
+    <!-- ============================================================= -->
+    <link name="middle_rear_cam_link" />
+    <joint name="base_link_to_fisheye" type="fixed">
+        <parent link="base_link"/>
+        <child  link="middle_rear_cam_link"/>
+        <!-- ⚠️ x=-0.94687, z=+0.21110 跟 MP001 yaml(actual:-0.10237/+0.05572) 经 base 折算后差较大,待现场重核 -->
+        <origin xyz="-0.94687 0.00000 0.21110" rpy="0 0 ${PI}" />
+    </joint>
+    <link name="middle_rear_cam_optical_link" />
+    <joint name="fisheye_to_optical" type="fixed">
+        <parent link="middle_rear_cam_link"/>
+        <child  link="middle_rear_cam_optical_link"/>
+        <!-- ROS 标准光学系: cam_X=右, cam_Y=下, cam_Z=前 -->
+        <origin xyz="0 0 0" rpy="${-PI/2} 0 ${-PI/2}" />
+    </joint>
+
+    <!-- ============================================================= -->
+    <!--  6. GNSS 双天线 (基线 401 mm, Y 对称)                            -->
+    <!-- ============================================================= -->
+    <link name="gnss_left" />
+    <joint name="base_link_to_gnss_left" type="fixed">
+        <parent link="base_link"/>
+        <child  link="gnss_left"/>
+        <origin xyz="-0.64672 0.20050 0.29155" rpy="0 0 0" />
+    </joint>
+
+    <link name="gnss_right" />
+    <joint name="base_link_to_gnss_right" type="fixed">
+        <parent link="base_link"/>
+        <child  link="gnss_right"/>
+        <origin xyz="-0.64672 -0.20050 0.29155" rpy="0 0 0" />
+    </joint>
+
+</robot>

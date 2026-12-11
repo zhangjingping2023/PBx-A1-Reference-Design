@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700" font-family="-apple-system,Segoe UI,Roboto,PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif">
+<style>
+.frame{fill:none;stroke:#dde2ea;stroke-width:1}
+.bg{fill:#fafbfd}
+.title{font-size:14px;font-weight:700;fill:#1f2532}
+.sub{font-size:11px;fill:#5b6577}
+.lbl{font-size:11px;font-weight:700;fill:#1f2532}
+.lbl-sub{font-size:10px;fill:#5b6577}
+.lbl-axis-x{font-size:11px;font-weight:700;fill:#d32f2f}
+.lbl-axis-y{font-size:11px;font-weight:700;fill:#0d8a5d}
+.lbl-axis-z{font-size:11px;font-weight:700;fill:#1c5fbf}
+.stage{fill:#ffffff;stroke:#dde2ea;stroke-width:1;rx:10}
+.stage-num{fill:#1c5fbf;rx:50%}
+.stage-num-text{font-size:14px;font-weight:800;fill:#fff;text-anchor:middle;dominant-baseline:central}
+.stage-title{font-size:12px;font-weight:700;fill:#1f2532}
+.stage-sub{font-size:9.5px;fill:#5b6577}
+.flow-arrow{stroke:#384256;stroke-width:3;fill:none}
+.tree-line{stroke:#9aa3b3;stroke-width:1.5;fill:none}
+.tree-node{fill:#fff;stroke:#1c5fbf;stroke-width:1.5;rx:8}
+.tree-node-root{fill:#1c5fbf;stroke:#0a2a5e;stroke-width:1.5;rx:8}
+.tree-node-cand{fill:#fff;stroke:#9aa3b3;stroke-width:1.5;stroke-dasharray:4 3;rx:8}
+.tree-text{font-size:12px;font-weight:700;fill:#1f2532;text-anchor:middle;dominant-baseline:central}
+.tree-text-w{fill:#fff}
+.tree-edge-label{font-size:9px;fill:#5b6577}
+</style>
+
+<rect class="frame" x="0.5" y="0.5" width="1199" height="699" rx="10" fill="#1e1e2e"/>
+<rect x="0.5" y="0.5" width="1199" height="32" rx="10" fill="#2d2d3f"/>
+<circle cx="20" cy="16" r="6" fill="#ff5f56"/>
+<circle cx="40" cy="16" r="6" fill="#ffbd2e"/>
+<circle cx="60" cy="16" r="6" fill="#27c93f"/>
+<text x="600.0" y="20" text-anchor="middle" font-size="12" font-weight="600" fill="#c9d1d9">xf-a0e400_MP001_tfs.yaml — Fixposition OEM YAML v2</text>
+<rect x="0" y="32" width="50" height="668" fill="#181826"/>
+<text x="42" y="56" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">1</text>
+<text x="66" y="56" font-size="11" fill="#6a9955" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve"># ===========================================================</text>
+<text x="42" y="69" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">2</text>
+<text x="66" y="69" font-size="11" fill="#6a9955" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve"># Pandag mower platform — PBX-A1 calibration</text>
+<text x="42" y="82" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">3</text>
+<text x="66" y="82" font-size="11" fill="#6a9955" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve"># Build tag : MP001 (产品代号 MP001, board upright)</text>
+<text x="42" y="95" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">4</text>
+<text x="66" y="95" font-size="11" fill="#6a9955" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve"># PBX SN    : xf-a0e400      ← 示例 SN，换成你板子实际的</text>
+<text x="42" y="108" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">5</text>
+<text x="66" y="108" font-size="11" fill="#6a9955" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve"># ===========================================================</text>
+<text x="42" y="121" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">6</text>
+<text x="66" y="121" font-size="11" fill="#6a9955" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve"># 坐标约定 (IMU body frame)</text>
+<text x="42" y="134" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">7</text>
+<text x="66" y="134" font-size="11" fill="#6a9955" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">#   IMU_X = 车右 (-Y_v) · IMU_Y = 车前 (+X_v) · IMU_Z = 车上</text>
+<text x="42" y="147" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">8</text>
+<text x="66" y="147" font-size="11" fill="#6a9955" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve"># 板装 pitch: 绕 IMU_X 翘起 +4.87° (前高后低)</text>
+<text x="42" y="160" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">9</text>
+<text x="66" y="160" font-size="11" fill="#6a9955" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve"># ===========================================================</text>
+<text x="42" y="173" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">10</text>
+<text x="66" y="173" font-size="11" fill="#d4d4d4" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve"></text>
+<text x="42" y="186" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">11</text>
+<text x="66" y="186" font-size="11" fill="#9cdcfe" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">metadata:</text>
+<text x="42" y="199" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">12</text>
+<text x="66" y="199" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">    version: 2</text>
+<text x="42" y="212" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">13</text>
+<text x="66" y="212" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">    calibrated: true</text>
+<text x="42" y="225" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">14</text>
+<text x="66" y="225" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">    uid: xf-a0e400</text>
+<text x="42" y="238" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">15</text>
+<text x="66" y="238" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">    timestamp_iso: '2026-05-28T18:00:00Z'</text>
+<text x="42" y="251" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">16</text>
+<text x="66" y="251" font-size="11" fill="#d4d4d4" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve"></text>
+<text x="42" y="264" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">17</text>
+<text x="66" y="264" font-size="11" fill="#9cdcfe" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">cameras:                       # 内参从相机厂家拿，dt 从 Fixposition 拿</text>
+<text x="42" y="277" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">18</text>
+<text x="66" y="277" font-size="11" fill="#9cdcfe" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">    CAM1:</text>
+<text x="42" y="290" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">19</text>
+<text x="66" y="290" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">        id: CAM1</text>
+<text x="42" y="303" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">20</text>
+<text x="66" y="303" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">        dist_model: EQUIDISTANT</text>
+<text x="42" y="316" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">21</text>
+<text x="66" y="316" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">        res:  { width: 2048, height: 1536 }</text>
+<text x="42" y="329" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">22</text>
+<text x="66" y="329" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">        k: [ 1010.5, 1006.7, 1025.1, 772.5 ]    # fx fy cx cy</text>
+<text x="42" y="342" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">23</text>
+<text x="66" y="342" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">        d: [ -0.0358, -0.0014, 0.0074, -0.0037 ]</text>
+<text x="42" y="355" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">24</text>
+<text x="66" y="355" font-size="11" fill="#d4d4d4" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve"></text>
+<text x="42" y="368" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">25</text>
+<text x="66" y="368" font-size="11" fill="#9cdcfe" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">tfs:                           # 所有外参写在这块</text>
+<text x="42" y="381" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">26</text>
+<text x="66" y="381" font-size="11" fill="#9cdcfe" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">    IMU1__VRTK:                # 零基线技巧：板卡集成必填 0</text>
+<text x="42" y="394" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">27</text>
+<text x="66" y="394" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">        ref: IMU1</text>
+<text x="42" y="407" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">28</text>
+<text x="66" y="407" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">        obj: VRTK</text>
+<text x="42" y="420" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">29</text>
+<text x="66" y="420" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">        dt: 0.0</text>
+<text x="42" y="433" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">30</text>
+<text x="66" y="433" font-size="11" fill="#9cdcfe" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">        se3:</text>
+<text x="42" y="446" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">31</text>
+<text x="66" y="446" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">            phi: [ 0.0, 0.0, 0.0 ]</text>
+<text x="42" y="459" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">32</text>
+<text x="66" y="459" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">            pos: [ 0.0, 0.0, 0.0 ]</text>
+<text x="42" y="472" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">33</text>
+<text x="66" y="472" font-size="11" fill="#d4d4d4" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve"></text>
+<text x="42" y="485" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">34</text>
+<text x="66" y="485" font-size="11" fill="#9cdcfe" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">    IMU1__CAM1:                # IMU1 → CAM1</text>
+<text x="42" y="498" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">35</text>
+<text x="66" y="498" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">        ref: IMU1</text>
+<text x="42" y="511" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">36</text>
+<text x="66" y="511" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">        obj: CAM1</text>
+<text x="42" y="524" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">37</text>
+<text x="66" y="524" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">        dt: -0.006154720523332741   # ← Fixposition 锁定，不改</text>
+<text x="42" y="537" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">38</text>
+<text x="66" y="537" font-size="11" fill="#9cdcfe" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">        se3:</text>
+<text x="42" y="550" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">39</text>
+<text x="66" y="550" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">            phi: [ 1.65574, 0.0, 0.0 ]   # = π/2 + 0.0850 rad</text>
+<text x="42" y="563" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">40</text>
+<text x="66" y="563" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">            pos: [ 0.09176, 0.76524, 0.07450 ]   # m</text>
+<text x="42" y="576" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">41</text>
+<text x="66" y="576" font-size="11" fill="#d4d4d4" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve"></text>
+<text x="42" y="589" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">42</text>
+<text x="66" y="589" font-size="11" fill="#9cdcfe" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">    IMU1__CAM2:                # IMU1 → CAM2 (双目对称)</text>
+<text x="42" y="602" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">43</text>
+<text x="66" y="602" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">        ref: IMU1</text>
+<text x="42" y="615" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">44</text>
+<text x="66" y="615" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">        obj: CAM2</text>
+<text x="42" y="628" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">45</text>
+<text x="66" y="628" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">        dt: -0.006163601932450816</text>
+<text x="42" y="641" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">46</text>
+<text x="66" y="641" font-size="11" fill="#9cdcfe" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">        se3:</text>
+<text x="42" y="654" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">47</text>
+<text x="66" y="654" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">            phi: [ 1.65574, 0.0, 0.0 ]</text>
+<text x="42" y="667" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">48</text>
+<text x="66" y="667" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">            pos: [ -0.07324, 0.76524, 0.07450 ]</text>
+<text x="42" y="680" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">49</text>
+<text x="66" y="680" font-size="11" fill="#d4d4d4" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve"></text>
+<text x="42" y="693" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">50</text>
+<text x="66" y="693" font-size="11" fill="#9cdcfe" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">    IMU2__CAM1:                # = inv(T_IMU1_IMU2) · T_IMU1_CAM1</text>
+<text x="42" y="706" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">51</text>
+<text x="66" y="706" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">        ref: IMU2                  #   Fixposition 出 T_IMU1_IMU2</text>
+<text x="42" y="719" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">52</text>
+<text x="66" y="719" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">        obj: CAM1</text>
+<text x="42" y="732" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">53</text>
+<text x="66" y="732" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">        dt: -0.00406081816677385</text>
+<text x="42" y="745" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">54</text>
+<text x="66" y="745" font-size="11" fill="#9cdcfe" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">        se3:</text>
+<text x="42" y="758" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">55</text>
+<text x="66" y="758" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">            phi: [ -1.15240, 1.15574, -1.24222 ]</text>
+<text x="42" y="771" text-anchor="end" font-size="10" fill="#5a5a72" font-family="ui-monospace,Menlo,Consolas,monospace">56</text>
+<text x="66" y="771" font-size="11" fill="#ce9178" font-family="ui-monospace,Menlo,Consolas,monospace" xml:space="preserve">            pos: [ -0.70045, -0.04530, -0.07501 ]</text>
+</svg>

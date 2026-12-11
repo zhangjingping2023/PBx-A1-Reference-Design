@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>06 · 集成步骤（Step 流程） — PBx-A1 Reference Design（中文）</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc">
+  <div class="crumbs"><a href="index.html">中文首页</a> &rsaquo; 06 · 集成步骤</div>
+  <h1>集成步骤 — 推荐流程</h1>
+  <div class="sub">建议客户从拿到本包到完成 bring-up 的标准化顺序。</div>
+</header>
+
+<nav class="navstrip">
+  <a href="index.html">首页</a>
+  <a href="01_product_overview.html">01 概览</a>
+  <a href="02_pinout_standard.html">02 Standard</a>
+  <a href="03_pinout_slim.html">03 Slim</a>
+  <a href="04_wiring_example_S100.html">04 接线示例</a>
+  <a href="05_variant_comparison.html">05 差异总结</a>
+  <a class="current" href="06_workflow_steps.html">06 步骤</a>
+  <a href="07_calibration.html">07 标定</a>
+</nav>
+
+<ol class="steps">
+  <li>
+    <strong>选 variant。</strong>
+    用 <a href="05_variant_comparison.html">05 页</a>的选型矩阵在 <span class="pill std">Standard</span> 与 <span class="pill slim">Slim</span> 间定型号。画线束前先锁定，否则后面改一次就要重做线束。
+  </li>
+
+  <li>
+    <strong>规划主机端接口。</strong>
+    在主机 MCU/SoC 上预留：1 × UART（3.3 V TTL 即可）、1 × CAN（或 CAN-FD）、4 × GPIO 输入（PPS/EXTINT/GPIO）、
+    1 × 控制 GPIO 用于 <code>PWR_OFF_SW</code>（默认 HIGH 或 INPUT）、Slim 还需要 1 × 唤醒输出 GPIO。
+    以太网 PHY 一路（RGMII 或类似），连到 M12 X-coded（Standard）或 RJ45（Slim）。
+  </li>
+
+  <li>
+    <strong>做（或订）线束。</strong>
+    按 02 页（Standard）或 03 页（Slim）的 pinout 来。Slim 用 Molex Micro-Fit 3.0 系列对插：
+    <a href="https://www.molex.com/en-us/products/part-detail/436500300">电源 43650-0300</a>、
+    <a href="https://www.molex.com/en-us/products/part-detail/430451200">COM1 43045-1200</a>、
+    <a href="https://www.molex.com/en-us/products/part-detail/430451600">COM2 43045-1600</a>，
+    以及屏蔽 RJ45 跳线。Standard 的对插型号 <span class="tbd">TBD</span>，请在最终线束生产前与我们确认。
+  </li>
+
+  <li>
+    <strong>主机接线。</strong>
+    按 <a href="04_wiring_example_S100.html">04 页</a>的示例做。关键点：UART Tx/Rx 交叉、只共 GND（不共 VCC5S_EXT）、CAN 总线两端 120 Ω 终端。
+  </li>
+
+  <li>
+    <strong>所有不接的线单独绝缘。</strong>
+    VCC5S_EXT、不用的 RS-232 / RS-485、所有预留 pin 都要单独热缩，避免对地或互相短路。
+  </li>
+
+  <li>
+    <strong>接天线与相机。</strong>
+    两路 Fakra GNSS 天线（视野开阔；做朝向时基线 1 m），最多两路 GMSL2 相机。
+    GNSS 偏置由板端提供 — <em>不要</em>从外面给天线灌 5 V。
+  </li>
+
+  <li>
+    <strong>上电顺序。</strong>
+    先给 PBx-A1 上电（9–36 V）。GNSS 捕获期间电流应在 550–950 mA。
+    再上主机；上电前先确认 GND 通，再放开数据线。
+  </li>
+
+  <li>
+    <strong>Bring-up 验证清单。</strong>
+    <ul>
+      <li>UART：主机打开端口，应能看到 FP_A / NMEA，波特率在 9.6 kbps – 4 Mbps 范围内。</li>
+      <li>CAN：检查主机 CAN 控制器总线状态，确认 PBx 发的帧有 ACK。</li>
+      <li>PPS：主机 GPIO0（或对应口）能看到 GNSS1 的 1 Hz / 100 ms 脉宽、上升沿对齐。</li>
+      <li>Ethernet：协商速率正常；ping 或 NTP 跑通。</li>
+      <li>相机：两路 GMSL2 都能枚举到；没有短路检测/重试事件。</li>
+    </ul>
+  </li>
+
+  <li>
+    <strong>传感器标定（外参）。</strong>
+    完整标定流程、真实生产 YAML / URDF、客户自查清单和参考文件下载都在独立页面 — 见 <a href="07_calibration.html">07 · 标定</a>。
+  </li>
+      <li><strong>IMU ↔ 相机外参</strong> — 客户给 CAD 初值，Fixposition 后端在路跑中自标定相机内参 + cam-to-IMU <em>朝向</em>；cam-to-IMU <em>平移</em>仍需 CAD 给到（自标定上线时间 TBD）。</li>
+      <li><strong>双目相机外参</strong> — 支架几何固定物理基线，朝向自标定，平移以 CAD 为准。</li>
+      <li><strong>轮速里程外参</strong>（可选）— 安装位置 + 轮半径。验收以端到端 UDR &lt; 0.75 % 为准（代表性路段）。</li>
+    </ul>
+    <p style="margin:6px 0"><em>明天继续扩写：标定流程、命令行示例、外参 YAML 样例 — 飞哥。</em></p>
+  </li>
+
+  <li>
+    <strong>功能验收。</strong>
+    在目标场景下跑一次动态测试。对照应用预算验证水平/垂直定位精度、朝向、UDR/ADR/HDR 等指标。
+  </li>
+
+  <li>
+    <strong>反馈与闭环。</strong>
+    把发现的问题、机械图、修正过的线束图丢到 <code>../uploads/</code>。下一版会合并，并把还在 <span class="tbd">TBD</span> 的字段补上。
+  </li>
+</ol>
+
+<h2>速查清单（A4 一页打印用）</h2>
+<table class="dt">
+<tr><th>#</th><th>项</th><th>完成？</th></tr>
+<tr><td>1</td><td>已选定 variant（Standard / Slim）</td><td>☐</td></tr>
+<tr><td>2</td><td>主机 MCU 引脚分配锁定</td><td>☐</td></tr>
+<tr><td>3</td><td>已订正确对插连接器的线束</td><td>☐</td></tr>
+<tr><td>4</td><td>各自供电、只共 GND</td><td>☐</td></tr>
+<tr><td>5</td><td>UART Tx/Rx 已交叉</td><td>☐</td></tr>
+<tr><td>6</td><td>CAN 两端 120 Ω 终端</td><td>☐</td></tr>
+<tr><td>7</td><td>未用线全部单独绝缘</td><td>☐</td></tr>
+<tr><td>8</td><td>固件里 PWR_OFF_SW 默认 HIGH / INPUT</td><td>☐</td></tr>
+<tr><td>9</td><td>WAKE-UP 只发脉冲（仅 Slim）</td><td>☐</td></tr>
+<tr><td>10</td><td>GNSS / GMSL 天线与相机已连接、密封</td><td>☐</td></tr>
+<tr><td>11</td><td>Bring-up 验证（UART / CAN / PPS / Ethernet / 相机）</td><td>☐</td></tr>
+<tr><td>12</td><td>功能验收通过</td><td>☐</td></tr>
+</table>
+
+<footer class="doc">
+  <span><a href="05_variant_comparison.html">&larr; 差异总结</a></span>
+  <span><a href="index.html">回到首页 &rarr;</a></span>
+</footer>
+</div>
+</body>
+</html>

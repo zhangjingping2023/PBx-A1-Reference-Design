@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 760" width="1240" height="760" font-family="-apple-system,Segoe UI,Roboto,sans-serif">
+<style>
+.title{font-size:18px;font-weight:700;fill:#1f2532}
+.subtitle{font-size:12px;fill:#5b6577}
+.label{font-size:13px;font-weight:600;fill:#1f2532}
+.sublabel{font-size:11px;fill:#5b6577}
+.pair-lbl{font-size:11px;font-weight:600;fill:#1f2532}
+.frame{fill:none;stroke:#dde2ea;stroke-width:1}
+.lead{fill:none;stroke-width:2.5;opacity:0.92}
+.box{fill:#fafbfd;stroke:#dde2ea;stroke-width:1;rx:8}
+</style>
+<rect class="frame" x="0.5" y="0.5" width="1239" height="759" rx="10"/>
+<text class="title" x="24" y="34">M12 X-coded ↔ RJ45 — PBx-A1 Standard Ethernet Cable Wiring (1 GbE)</text>
+<text class="subtitle" x="24" y="54">IEC 61076-2-109 (M12 X-coded) on the PBx-A1 side ↔ TIA/EIA-568B on the RJ45 (host) side · all four pairs bidirectional in 1000BASE-T</text>
+<text class="label" x="180" y="100" text-anchor="middle">M12 X-coded male (cable side)</text>
+<text class="sublabel" x="180" y="118" text-anchor="middle">plugging into PBx-A1 (which has X-coded female)</text>
+<text class="label" x="1060" y="100" text-anchor="middle">RJ45 male — T568B (cable side)</text>
+<text class="sublabel" x="1060" y="118" text-anchor="middle">plugging into the host switch / PC</text>
+<circle cx="180" cy="260" r="100" fill="#1f2532" stroke="#0a0d14" stroke-width="2"/><circle cx="180" cy="260" r="92" fill="#2a3243" stroke="#0a0d14" stroke-width="1.5"/><path d="M 172 167 L 188 167 L 184 176 L 176 176 Z" fill="#0a0d14"/><path d="M 147.8 227.8 L 212.2 292.2" stroke="#0a0d14" stroke-width="1.5" opacity="0.45"/><path d="M 147.8 292.2 L 212.2 227.8" stroke="#0a0d14" stroke-width="1.5" opacity="0.45"/><circle cx="143.2" cy="208.48000000000002" r="15" fill="#7a4a1a" stroke="#0a0d14" stroke-width="1.2"/><text x="143.2" y="208.48000000000002" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff">6</text><circle cx="216.8" cy="208.48000000000002" r="15" fill="#1c5fbf" stroke="#0a0d14" stroke-width="1.2"/><text x="216.8" y="208.48000000000002" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff">7</text><circle cx="121.11999999999999" cy="239.76" r="15" fill="#7a4a1a" stroke="#0a0d14" stroke-width="1.2"/><text x="121.11999999999999" y="239.76" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff">5</text><circle cx="238.88" cy="239.76" r="15" fill="#1c5fbf" stroke="#0a0d14" stroke-width="1.2"/><text x="238.88" y="239.76" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff">8</text><circle cx="121.11999999999999" cy="280.24" r="15" fill="#1fa260" stroke="#0a0d14" stroke-width="1.2"/><text x="121.11999999999999" y="280.24" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff">4</text><circle cx="238.88" cy="280.24" r="15" fill="#e88438" stroke="#0a0d14" stroke-width="1.2"/><text x="238.88" y="280.24" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff">1</text><circle cx="143.2" cy="311.52" r="15" fill="#1fa260" stroke="#0a0d14" stroke-width="1.2"/><text x="143.2" y="311.52" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff">3</text><circle cx="216.8" cy="311.52" r="15" fill="#e88438" stroke="#0a0d14" stroke-width="1.2"/><text x="216.8" y="311.52" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#ffffff">2</text>
+<path d="M 930.0 190.0 L 1190.0 190.0 L 1190.0 312.0 L 1078 330.0 L 1042 330.0 L 930.0 312.0 Z" fill="#1f2532" stroke="#0a0d14" stroke-width="2"/><rect x="936.0" y="196.0" width="248" height="110" fill="#2a3243"/><rect x="945.0" y="202.0" width="6" height="104" fill="#e88438" stroke="#0a0d14" stroke-width="0.8" rx="1"/><text x="948.0" y="184.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2532">1</text><rect x="977.0" y="202.0" width="6" height="104" fill="#e88438" stroke="#0a0d14" stroke-width="0.8" rx="1"/><text x="980.0" y="184.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2532">2</text><rect x="1009.0" y="202.0" width="6" height="104" fill="#1fa260" stroke="#0a0d14" stroke-width="0.8" rx="1"/><text x="1012.0" y="184.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2532">3</text><rect x="1041.0" y="202.0" width="6" height="104" fill="#1c5fbf" stroke="#0a0d14" stroke-width="0.8" rx="1"/><text x="1044.0" y="184.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2532">4</text><rect x="1073.0" y="202.0" width="6" height="104" fill="#1c5fbf" stroke="#0a0d14" stroke-width="0.8" rx="1"/><text x="1076.0" y="184.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2532">5</text><rect x="1105.0" y="202.0" width="6" height="104" fill="#1fa260" stroke="#0a0d14" stroke-width="0.8" rx="1"/><text x="1108.0" y="184.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2532">6</text><rect x="1137.0" y="202.0" width="6" height="104" fill="#7a4a1a" stroke="#0a0d14" stroke-width="0.8" rx="1"/><text x="1140.0" y="184.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2532">7</text><rect x="1169.0" y="202.0" width="6" height="104" fill="#7a4a1a" stroke="#0a0d14" stroke-width="0.8" rx="1"/><text x="1172.0" y="184.0" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2532">8</text>
+<path class="lead" d="M 253.88 280.24 C 518.88 280.24 668.0 252.0 948.0 252.0" stroke="#e88438"/>
+<line x1="948.0" y1="252.0" x2="948.0" y2="214.0" stroke="#e88438" stroke-width="2.5" stroke-dasharray="4 3"/>
+<path class="lead" d="M 231.8 311.52 C 496.8 311.52 700.0 252.0 980.0 252.0" stroke="#e88438"/>
+<line x1="980.0" y1="252.0" x2="980.0" y2="214.0" stroke="#e88438" stroke-width="2.5" stroke-dasharray="4 3"/>
+<path class="lead" d="M 158.2 311.52 C 423.2 311.52 732.0 252.0 1012.0 252.0" stroke="#1fa260"/>
+<line x1="1012.0" y1="252.0" x2="1012.0" y2="214.0" stroke="#1fa260" stroke-width="2.5" stroke-dasharray="4 3"/>
+<path class="lead" d="M 136.12 280.24 C 401.12 280.24 828.0 252.0 1108.0 252.0" stroke="#1fa260"/>
+<line x1="1108.0" y1="252.0" x2="1108.0" y2="214.0" stroke="#1fa260" stroke-width="2.5" stroke-dasharray="4 3"/>
+<path class="lead" d="M 136.12 239.76 C 401.12 239.76 860.0 252.0 1140.0 252.0" stroke="#7a4a1a"/>
+<line x1="1140.0" y1="252.0" x2="1140.0" y2="214.0" stroke="#7a4a1a" stroke-width="2.5" stroke-dasharray="4 3"/>
+<path class="lead" d="M 158.2 208.48000000000002 C 423.2 208.48000000000002 892.0 252.0 1172.0 252.0" stroke="#7a4a1a"/>
+<line x1="1172.0" y1="252.0" x2="1172.0" y2="214.0" stroke="#7a4a1a" stroke-width="2.5" stroke-dasharray="4 3"/>
+<path class="lead" d="M 231.8 208.48000000000002 C 496.8 208.48000000000002 764.0 252.0 1044.0 252.0" stroke="#1c5fbf"/>
+<line x1="1044.0" y1="252.0" x2="1044.0" y2="214.0" stroke="#1c5fbf" stroke-width="2.5" stroke-dasharray="4 3"/>
+<path class="lead" d="M 253.88 239.76 C 518.88 239.76 796.0 252.0 1076.0 252.0" stroke="#1c5fbf"/>
+<line x1="1076.0" y1="252.0" x2="1076.0" y2="214.0" stroke="#1c5fbf" stroke-width="2.5" stroke-dasharray="4 3"/>
+<rect class="box" x="40" y="428" width="1160" height="240" fill="#fafbfd" stroke="#dde2ea"/>
+<text class="label" x="60" y="452">Pin mapping (one row per wire)</text>
+<text class="sublabel" x="80" y="476">Pair</text>
+<text class="sublabel" x="200" y="476">M12 pin</text>
+<text class="sublabel" x="360" y="476">PBx signal</text>
+<text class="sublabel" x="480" y="476">→</text>
+<text class="sublabel" x="600" y="476">RJ45 pin</text>
+<text class="sublabel" x="760" y="476">T568B wire</text>
+<text class="sublabel" x="920" y="476">GbE pair name</text>
+<line x1="60" y1="482" x2="1180" y2="482" stroke="#dde2ea"/>
+<rect x="74" y="492" width="60" height="20" rx="10" fill="#e88438"/>
+<text x="102" y="506" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">Pair 1</text>
+<text class="label" x="200" y="506">1</text>
+<text class="label" x="360" y="506">MDX0_P1 (D1+)</text>
+<text class="label" x="480" y="506">→</text>
+<text class="label" x="600" y="506">1</text>
+<text class="label" x="760" y="506">White / Orange</text>
+<text class="label" x="920" y="506">BI_DA / TX+</text>
+<rect x="74" y="514" width="60" height="20" rx="10" fill="#e88438"/>
+<text x="102" y="528" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">Pair 1</text>
+<text class="label" x="200" y="528">2</text>
+<text class="label" x="360" y="528">MDX0_N1 (D1−)</text>
+<text class="label" x="480" y="528">→</text>
+<text class="label" x="600" y="528">2</text>
+<text class="label" x="760" y="528">Orange</text>
+<text class="label" x="920" y="528">BI_DA / TX−</text>
+<rect x="74" y="536" width="60" height="20" rx="10" fill="#1fa260"/>
+<text x="102" y="550" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">Pair 2</text>
+<text class="label" x="200" y="550">3</text>
+<text class="label" x="360" y="550">MDX1_P1 (D2+)</text>
+<text class="label" x="480" y="550">→</text>
+<text class="label" x="600" y="550">3</text>
+<text class="label" x="760" y="550">White / Green</text>
+<text class="label" x="920" y="550">BI_DB / RX+</text>
+<rect x="74" y="558" width="60" height="20" rx="10" fill="#1fa260"/>
+<text x="102" y="572" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">Pair 2</text>
+<text class="label" x="200" y="572">4</text>
+<text class="label" x="360" y="572">MDX1_N1 (D2−)</text>
+<text class="label" x="480" y="572">→</text>
+<text class="label" x="600" y="572">6</text>
+<text class="label" x="760" y="572">Green</text>
+<text class="label" x="920" y="572">BI_DB / RX−</text>
+<rect x="74" y="580" width="60" height="20" rx="10" fill="#7a4a1a"/>
+<text x="102" y="594" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">Pair 4</text>
+<text class="label" x="200" y="594">5</text>
+<text class="label" x="360" y="594">MDX3_P1 (D4+)</text>
+<text class="label" x="480" y="594">→</text>
+<text class="label" x="600" y="594">7</text>
+<text class="label" x="760" y="594">White / Brown</text>
+<text class="label" x="920" y="594">BI_DD+</text>
+<rect x="74" y="602" width="60" height="20" rx="10" fill="#7a4a1a"/>
+<text x="102" y="616" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">Pair 4</text>
+<text class="label" x="200" y="616">6</text>
+<text class="label" x="360" y="616">MDX3_N1 (D4−)</text>
+<text class="label" x="480" y="616">→</text>
+<text class="label" x="600" y="616">8</text>
+<text class="label" x="760" y="616">Brown</text>
+<text class="label" x="920" y="616">BI_DD−</text>
+<rect x="74" y="624" width="60" height="20" rx="10" fill="#1c5fbf"/>
+<text x="102" y="638" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">Pair 3</text>
+<text class="label" x="200" y="638">7</text>
+<text class="label" x="360" y="638">MDX2_P1 (D3+)</text>
+<text class="label" x="480" y="638">→</text>
+<text class="label" x="600" y="638">4</text>
+<text class="label" x="760" y="638">Blue</text>
+<text class="label" x="920" y="638">BI_DC+</text>
+<rect x="74" y="646" width="60" height="20" rx="10" fill="#1c5fbf"/>
+<text x="102" y="660" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">Pair 3</text>
+<text class="label" x="200" y="660">8</text>
+<text class="label" x="360" y="660">MDX2_N1 (D3−)</text>
+<text class="label" x="480" y="660">→</text>
+<text class="label" x="600" y="660">5</text>
+<text class="label" x="760" y="660">White / Blue</text>
+<text class="label" x="920" y="660">BI_DC−</text>
+<text class="sublabel" x="60" y="730">Notes: 4-pair shielded twisted pair, 100 Ω ± 15 %. 360° shield termination on both ends (M12 metal shell ↔ RJ45 shielded shroud).</text>
+</svg>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PBx-A1 Reference Design — Pre-release Package (EN)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc">
+  <div class="crumbs"><a href="../README.html">Reference Design Package</a> &rsaquo; English</div>
+  <h1>PBx-A1 Positioning Box — Reference Design</h1>
+  <div class="sub">Pre-release customer package · Pinout, interface standardisation &amp; integration guidance for the <strong>Standard</strong> and <strong>Slim</strong> OEM variants</div>
+  <div class="meta">
+    <span>Revision: v0.1 (draft)</span>
+    <span>Date: 2026-05-27</span>
+    <span>Status: <span class="tbd">DRAFT — items marked TBD</span></span>
+    <span>Audience: Integration customers</span>
+  </div>
+</header>
+
+<p>This package gives integration customers everything they need to wire the <strong>PBx-A1</strong>
+positioning box to their host platform. Two OEM variants exist:</p>
+
+<div class="compare">
+  <div>
+    <h4><span class="pill std">Standard</span></h4>
+    <p>Original PBx-A1 carrier. Larger COM2 connector (17-pin), RS-232 + RS-485-ready footprint,
+       M12 X-coded Ethernet, 5-pin power inlet. Pinout follows the production datasheet.</p>
+  </div>
+  <div>
+    <h4><span class="pill slim">Slim</span></h4>
+    <p>Reduced-footprint OEM board with explicit 3.3V level naming. COM2 reduced to 16-pin
+       with RS-485 + WAKE-UP exposed, RJ45 Ethernet, 3-pin DC inlet, Molex Micro-Fit headers.</p>
+  </div>
+</div>
+
+<h2>Contents</h2>
+<div class="cards">
+  <a class="card" href="01_product_overview.html"><div class="badge">01</div>
+    <h3>Product Overview</h3><div class="desc">What the PBx-A1 is, sensor fusion, key specs, intended use cases.</div></a>
+  <a class="card" href="02_pinout_standard.html"><div class="badge">02 · STD</div>
+    <h3>Standard Pinout</h3><div class="desc">COM1 (12-pin), COM2 (17-pin), Power (5-pin), Ethernet (M12 X-coded), GNSS &amp; GMSL.</div></a>
+  <a class="card" href="03_pinout_slim.html"><div class="badge">03 · SLIM</div>
+    <h3>Slim Pinout</h3><div class="desc">COM1 (12-pin Micro-Fit), COM2 (16-pin Micro-Fit), Power (3-pin Micro-Fit), RJ45.</div></a>
+  <a class="card" href="04_wiring_example_S100.html"><div class="badge">04</div>
+    <h3>Wiring Example: Slim &harr; S100 RDK</h3><div class="desc">Reference wiring against a representative host (S100 RDK + MCU expansion).</div></a>
+  <a class="card" href="05_variant_comparison.html"><div class="badge">05</div>
+    <h3>Variant Differences Summary</h3><div class="desc">Side-by-side delta — what changes between Standard and Slim.</div></a>
+  <a class="card" href="06_workflow_steps.html"><div class="badge">06</div>
+    <h3>Integration Workflow (Steps)</h3><div class="desc">Recommended sequence from variant selection through bring-up verification.</div></a>
+  <a class="card" href="07_calibration.html"><div class="badge">07</div>
+    <h3>Calibration</h3><div class="desc">Four extrinsics classes · CAD-based + Fixposition auto-calibration workflow · real production YAML / URDF / CAD example · customer self-check list · one-click ZIP.</div></a>
+</div>
+
+<h2>How to use this package</h2>
+<ol>
+  <li>Pick your variant on page <a href="05_variant_comparison.html">05 — Variant Differences</a>.</li>
+  <li>Read the matching pinout (page 02 or 03) and design your wire harness against the recommended mating connectors.</li>
+  <li>Use page 04 as a worked wiring example, then follow the workflow on page 06 for bring-up.</li>
+  <li>Drop any photos, schematics, mechanical drawings, or your own harness drawings into <code>../uploads/</code> and they will be included in the next revision.</li>
+</ol>
+
+<div class="callout">
+  <strong>About TBD items</strong>
+  Several fields are intentionally marked <span class="tbd">TBD</span> at this stage — typically connector part numbers for the Standard variant, mechanical drawings for Slim, and final electrical specs for Slim. These will be filled in as silicon and tooling are locked.
+</div>
+
+<footer class="doc">
+  <span>PBx-A1 Reference Design · EN · Draft v0.1</span>
+  <span><a href="../CN/index.html">中文版 &rarr;</a></span>
+</footer>
+</div>
+</body>
+</html>

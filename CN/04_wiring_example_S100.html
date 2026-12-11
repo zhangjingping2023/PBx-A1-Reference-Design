@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>04 · 接线示例（Slim &harr; S100 RDK） — PBx-A1 Reference Design（中文）</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc">
+  <div class="crumbs"><a href="index.html">中文首页</a> &rsaquo; 04 · 接线示例（Slim &harr; S100 RDK）</div>
+  <h1>接线示例 — PBx-A1 Slim &harr; S100 RDK + MCU 扩展板</h1>
+  <div class="sub">为 <span class="pill slim">Slim</span> 写的一份完整接线参考。同样的映射逻辑适用于 <span class="pill std">Standard</span>，只是 COM2 引脚号换成 Standard 的版本。</div>
+</header>
+
+<nav class="navstrip">
+  <a href="index.html">首页</a>
+  <a href="01_product_overview.html">01 概览</a>
+  <a href="02_pinout_standard.html">02 Standard</a>
+  <a href="03_pinout_slim.html">03 Slim</a>
+  <a class="current" href="04_wiring_example_S100.html">04 接线示例</a>
+  <a href="05_variant_comparison.html">05 差异总结</a>
+  <a href="06_workflow_steps.html">06 步骤</a>
+  <a href="07_calibration.html">07 标定</a>
+</nav>
+
+<h2>供电方案</h2>
+<div class="callout">
+  <strong>各供各的电，只共地</strong>
+  <ul class="note-list">
+    <li>PBx-A1（Slim）独立供电：9–36 V，~10 W。建议 1.5 A @ 10 V 电源（50% 余量）。</li>
+    <li>S100 RDK 独立供电：12–20 V DC，最大 150 W（自带 90 W 适配器）。</li>
+    <li><strong>VCC5S_EXT（棕线）不连 S100</strong>，热缩绝缘。</li>
+    <li>两台设备只共 GND，建立共同参考。</li>
+  </ul>
+</div>
+
+<h2>1. PBx 12-pin（COM1）→ S100 / MCU 扩展板</h2>
+<table class="dt">
+<tr><th class="num">#</th><th>PBX pin</th><th>线色</th><th>PBX 信号</th><th>→</th><th>目标 pin / 端口</th><th>目标信号</th><th>备注</th></tr>
+
+<tr class="section-head"><td colspan="8">电源 / 地</td></tr>
+<tr><td class="num">1</td><td>1</td><td><span class="wire w-brown">棕</span></td><td class="sig-power">VCC5S_EXT</td><td class="center">✕</td><td class="nc">N/C — 绝缘</td><td>—</td><td>不要接到主机 VCC</td></tr>
+<tr><td class="num">2</td><td>2</td><td><span class="wire w-blue">蓝</span></td><td class="sig-gnd">GND</td><td class="center">→</td><td>S100 Pin 6</td><td>GND</td><td>共地</td></tr>
+<tr><td class="num">3</td><td>4</td><td><span class="wire w-green">绿</span></td><td class="sig-gnd">GND_CAN</td><td class="center">→</td><td>S100 Pin 9</td><td>GND</td><td>CAN GND 并入共地</td></tr>
+
+<tr class="section-head"><td colspan="8">UART（3.0 V TTL ↔ 3.3 V TTL，直接兼容）</td></tr>
+<tr><td class="num">4</td><td>5</td><td><span class="wire w-pink">粉</span></td><td class="sig-uart">COM_SOUT1（Tx）</td><td class="center">→</td><td>S100 Pin 10</td><td>UART2_RX_3V3</td><td><strong>交叉</strong>：PBX Tx → 主机 Rx</td></tr>
+<tr><td class="num">5</td><td>6</td><td><span class="wire w-yellow">黄</span></td><td class="sig-uart">COM_SIN1（Rx）</td><td class="center">→</td><td>S100 Pin 8</td><td>UART2_TX_3V3</td><td><strong>交叉</strong>：PBX Rx ← 主机 Tx</td></tr>
+
+<tr class="section-head"><td colspan="8">GNSS PPS</td></tr>
+<tr><td class="num">6</td><td>7</td><td><span class="wire w-black">黑</span></td><td class="sig-pps">GNSS1_1PPS_3V3</td><td class="center">→</td><td>S100 Pin 11</td><td>40PIN_GPIO0</td><td>PPS → GPIO 中断，上升沿</td></tr>
+
+<tr class="section-head"><td colspan="8">GPIO</td></tr>
+<tr><td class="num">7</td><td>8</td><td><span class="wire w-grey">灰</span></td><td class="sig-gpio">TP1_GPIO3</td><td class="center">→</td><td>S100 Pin 13</td><td>40PIN_GPIO1</td><td>—</td></tr>
+<tr><td class="num">8</td><td>9</td><td><span class="wire w-red">红</span></td><td class="sig-gpio">TP1_GPIO2</td><td class="center">→</td><td>S100 Pin 15</td><td>40PIN_GPIO2</td><td>—</td></tr>
+<tr><td class="num">9</td><td>10</td><td><span class="wire w-violet">紫</span></td><td class="sig-gpio">TP1_GPIO1</td><td class="center">→</td><td>S100 Pin 16</td><td>40PIN_GPIO6</td><td>—</td></tr>
+<tr><td class="num">10</td><td>12</td><td><span class="wire w-lightblue">淡蓝</span></td><td class="sig-gpio">TP1_GPIO4</td><td class="center">→</td><td>S100 Pin 18</td><td>40PIN_GPIO7</td><td>—</td></tr>
+
+<tr class="section-head"><td colspan="8">CAN → MCU 扩展板</td></tr>
+<tr><td class="num">11</td><td>3</td><td><span class="wire w-white">白</span></td><td class="sig-can">CAN_H</td><td class="center">→</td><td>MCU CAN_FD #N</td><td>CAN_H（MCP2542）</td><td>5 路 CAN_FD 任选其一</td></tr>
+<tr><td class="num">12</td><td>11</td><td><span class="wire w-orange">橙</span></td><td class="sig-can">CAN_L</td><td class="center">→</td><td>MCU CAN_FD #N</td><td>CAN_L（MCP2542）</td><td>与 CAN_H 同一路</td></tr>
+</table>
+
+<h2>2. PBx 16-pin（COM2）→ S100 / MCU 扩展板</h2>
+<table class="dt">
+<tr><th class="num">#</th><th>PBX pin</th><th>线色</th><th>PBX 信号</th><th>→</th><th>目标 pin / 端口</th><th>目标信号</th><th>备注</th></tr>
+
+<tr class="section-head"><td colspan="8">电源 / 地</td></tr>
+<tr><td class="num">1</td><td>1</td><td><span class="wire w-brown">棕</span></td><td class="sig-power">VCC5S_EXT</td><td class="center">✕</td><td class="nc">N/C — 绝缘</td><td>—</td><td>PBx 的输出，不要反灌</td></tr>
+<tr><td class="num">2</td><td>2</td><td><span class="wire w-blue">蓝</span></td><td class="sig-gnd">GND</td><td class="center">→</td><td>S100 Pin 14</td><td>GND</td><td>—</td></tr>
+<tr><td class="num">3</td><td>5</td><td><span class="wire w-pink">粉</span></td><td class="sig-gnd">GND</td><td class="center">→</td><td>S100 Pin 20</td><td>GND</td><td>—</td></tr>
+<tr><td class="num">4</td><td>9</td><td><span class="wire w-red">红</span></td><td class="sig-gnd">GND</td><td class="center">→</td><td>S100 Pin 25</td><td>GND</td><td>—</td></tr>
+
+<tr class="section-head"><td colspan="8">GNSS PPS / EXTINT</td></tr>
+<tr><td class="num">5</td><td>4</td><td><span class="wire w-green">绿</span></td><td class="sig-pps">GNSS2_1PPS_3V3</td><td class="center">→</td><td>S100 Pin 29</td><td>40PIN_GPIO3</td><td>PPS → GPIO 中断</td></tr>
+<tr><td class="num">6</td><td>13</td><td><span class="wire w-green-white">绿/白</span></td><td class="sig-pps">GNSS2_EXTINT_3V3</td><td class="center">→</td><td>S100 Pin 36</td><td>40PIN_GPIO9</td><td>S100 给 GNSS2 的外部中断</td></tr>
+
+<tr class="section-head"><td colspan="8">GPIO</td></tr>
+<tr><td class="num">7</td><td>6</td><td><span class="wire w-yellow">黄</span></td><td class="sig-gpio">GPIO6</td><td class="center">→</td><td>S100 Pin 31</td><td>40PIN_GPIO4</td><td>—</td></tr>
+<tr><td class="num">8</td><td>14</td><td><span class="wire w-black-white">黑/白</span></td><td class="sig-gpio">GPIO5</td><td class="center">→</td><td>S100 Pin 37</td><td>40PIN_GPIO5</td><td>—</td></tr>
+
+<tr class="section-head"><td colspan="8">控制信号</td></tr>
+<tr><td class="num">9</td><td>3</td><td><span class="wire w-white">白</span></td><td class="sig-ctrl">PWR_OFF_SW</td><td class="center">→</td><td>S100 Pin 22</td><td>40PIN_GPIO8</td><td>LOW = 关机；上电初始化为 HIGH/INPUT</td></tr>
+<tr><td class="num">10</td><td>12</td><td><span class="wire w-red-white">红/白</span></td><td class="sig-ctrl">WAKE-UP</td><td class="center">→</td><td>S100 Pin 33</td><td>GPIO_CAM4</td><td>上升沿脉冲唤醒</td></tr>
+
+<tr class="section-head"><td colspan="8">不接 — 绝缘</td></tr>
+<tr><td class="num">11</td><td>7</td><td><span class="wire w-black">黑</span></td><td class="sig-rsv">—</td><td class="center">✕</td><td>—</td><td>—</td><td>预留</td></tr>
+<tr><td class="num">12</td><td>8</td><td><span class="wire w-grey">灰</span></td><td class="sig-rsv">RS-485_B</td><td class="center">✕</td><td>—</td><td>—</td><td>本示例不用 RS-485</td></tr>
+<tr><td class="num">13</td><td>10</td><td><span class="wire w-violet">紫</span></td><td class="sig-rsv">RS-232_SIN</td><td class="center">✕</td><td>—</td><td>—</td><td>本示例不用 RS-232</td></tr>
+<tr><td class="num">14</td><td>11</td><td><span class="wire w-orange">橙</span></td><td class="sig-rsv">RS-232_SOUT</td><td class="center">✕</td><td>—</td><td>—</td><td>本示例不用 RS-232</td></tr>
+<tr><td class="num">15</td><td>15</td><td><span class="wire w-orange-white">橙/白</span></td><td class="sig-rsv">—</td><td class="center">✕</td><td>—</td><td>—</td><td>预留</td></tr>
+<tr><td class="num">16</td><td>16</td><td><span class="wire w-brown-white">棕/白</span></td><td class="sig-rsv">RS-485_A</td><td class="center">✕</td><td>—</td><td>—</td><td>本示例不用 RS-485</td></tr>
+</table>
+
+<h2>3. 以太网</h2>
+<table class="dt">
+<tr><th>From</th><th>To</th><th>线缆</th><th>备注</th></tr>
+<tr><td>PBx-A1 Slim — RJ45</td><td>MCU 扩展板 GbE 口（RTL8211F，RGMII）</td><td>屏蔽 CAT5e 或更高</td><td>10/100/1000 自适应；走线 &gt; 30 m 或环境吵建议 CAT6</td></tr>
+</table>
+
+<h2>4. 关键技术提醒</h2>
+<table class="dt">
+<tr><th>主题</th><th>细节</th></tr>
+<tr><td>⚠️ UART 交叉</td><td>PBX Tx（粉）→ S100 Rx；PBX Rx（黄）← S100 Tx。不交叉则没通信。</td></tr>
+<tr><td>⚡ CAN 终端电阻</td><td>总线两端各 120 Ω。MCU 扩展板有跳线；PBx 在总线末端时把板端也启用。</td></tr>
+<tr><td>⚡ 电平兼容</td><td>S100 是 3.3 V 逻辑，PBx UART 是 3.0 V TTL — 直接兼容，不用电平转换。</td></tr>
+<tr><td>⚠️ PWR_OFF_SW</td><td>LOW = PBX 关机。主机启动时初始化为 HIGH 或 INPUT，避免误关机。</td></tr>
+<tr><td>⚠️ WAKE-UP</td><td>发短的 HIGH 脉冲唤醒，<em>不要</em>长时间拉高。</td></tr>
+<tr><td>⚡ 未用线</td><td>VCC5S_EXT（棕）、RS-232（紫/橙）、RS-485（灰/棕-白）、预留（黑/橙-白）单独热缩绝缘。</td></tr>
+<tr><td>⚡ 信号完整性</td><td>CAN：双绞。UART：远离电源。Ethernet：CAT5e+。CAN 总线长度 ≤ 40 m @ 1 Mbps。</td></tr>
+</table>
+
+<div class="callout">
+  <strong>说明</strong>
+  本示例用 Slim 对 S100 RDK + MCU 扩展板。映射逻辑可以直接迁到 <span class="pill std">Standard</span>，只需要把 COM2 的引脚号换成 <a href="02_pinout_standard.html">02 页</a>给出的 Standard 版本，并把 Standard 没有引出的 WAKE-UP / RS-485 那几行去掉。
+</div>
+
+<footer class="doc">
+  <span><a href="03_pinout_slim.html">&larr; Slim Pinout</a></span>
+  <span><a href="05_variant_comparison.html">下一页：差异总结 &rarr;</a></span>
+</footer>
+</div>
+</body>
+</html>

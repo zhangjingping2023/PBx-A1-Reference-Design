@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>01 · Product Overview — PBx-A1 Reference Design (EN)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc">
+  <div class="crumbs"><a href="index.html">EN Index</a> &rsaquo; 01 · Product Overview</div>
+  <h1>Product Overview</h1>
+  <div class="sub">What the PBx-A1 is, and what is shared across the two variants.</div>
+</header>
+
+<nav class="navstrip">
+  <a href="index.html">Index</a>
+  <a class="current" href="01_product_overview.html">01 Overview</a>
+  <a href="02_pinout_standard.html">02 Standard</a>
+  <a href="03_pinout_slim.html">03 Slim</a>
+  <a href="04_wiring_example_S100.html">04 Wiring Example</a>
+  <a href="05_variant_comparison.html">05 Diff Summary</a>
+  <a href="06_workflow_steps.html">06 Steps</a>
+  <a href="07_calibration.html">07 Calibration</a>
+</nav>
+
+<h2>Product summary</h2>
+<ul>
+  <li><strong>Sensor stack</strong>: dual triple-band RTK GNSS (LG290P + ZED-X20P) + 6-axis IMU + up to 4 × GMSL2 global-shutter cameras.</li>
+  <li><strong>Fusion back-end</strong>: <strong>xFusion graph-optimisation</strong> — sliding-window factor graph solved by non-linear MAP estimation (Ceres / GTSAM-class solver). <em>Not</em> EKF, <em>not</em> loose post-fusion.</li>
+  <li><strong>Tightly-coupled inputs (raw, joint)</strong>: GNSS observables (pseudo-range / carrier phase / Doppler) · RTK correction stream (RTCM 3.x) · visual-inertial odometry factors · IMU pre-integration / dead-reckoning. Optional wheel-odometer.</li>
+  <li><strong>Performance (outdoor RTK)</strong>: <strong>1 cm + 1 ppm</strong> horizontal at maximum xFusion performance (datasheet); 0.6 cm RMS horizontal in pure-xRTK mode; floor ≈ 0.5 cm achievable with a higher-grade GNSS receiver.</li>
+  <li><strong>Performance (indoor / GNSS-denied)</strong>: drift bounded by <strong>distance</strong> travelled — 0.2 % class (UDR &lt; 0.75 %, ADR &lt; 0.4 %, HDR &lt; 0.05 % per distance travelled), not by elapsed time. Pose @ 200 Hz · 50 ms solution latency.</li>
+  <li><strong>Timestamping</strong>: PPS-aligned absolute time on every output — pose, image stream, raw observations — for downstream perception.</li>
+  <li><strong>Variants</strong>: <span class="pill std">Standard</span> and <span class="pill slim">Slim</span> share the same fusion core and the same COM1 signal set. Differences are confined to COM2 connector, Ethernet connector, and DC power inlet — see <a href="05_variant_comparison.html">page 05</a>.</li>
+</ul>
+
+<h2>SKU coverage</h2>
+<table class="dt">
+<tr><th>Product</th><th>SKU</th><th>Description</th><th>Covered here</th></tr>
+<tr><td>PBx-A1 OEM Board</td><td><code>XF-CB-PBXA1_2_02A</code></td><td>Standard PBx · 4 × GMSL</td><td><span class="pill std">Standard</span> (page 02)</td></tr>
+<tr><td>PBx-A1 OEM Board</td><td><code>XF-CB-PBXA1_2_02B</code></td><td>2 × MIPI + 2 × GMSL</td><td><small style="color:var(--muted)">Out of scope</small></td></tr>
+<tr><td>PBx-A1 OEM Board</td><td><code>XF-CB-PBXA1_2_03A</code></td><td>Slim PBx · 4 × GMSL (Pandag redesign)</td><td><span class="pill slim">Slim</span> (page 03)</td></tr>
+</table>
+
+<h2>System topology</h2>
+<figure class="connector-fig">
+  <object type="image/svg+xml" data="../assets/system_topology.svg" aria-label="PBx-A1 system topology" style="width:100%;max-width:1280px"></object>
+  <figcaption>Up to 4 × GMSL2 global-shutter cameras + dual triple-band RTK GNSS + 6-axis IMU → xFusion graph-optimisation tight coupling → timestamped pose, image-stream, PPS, and raw observations on CAN-FD / UART / GbE.</figcaption>
+</figure>
+
+<h2>Sensor fusion engine</h2>
+<ul>
+  <li>Triple-band RTK GNSS receiver × 2 (GPS / GLONASS / Galileo / BeiDou + QZSS, SBAS) — LG290P + ZED-X20P</li>
+  <li>6-axis IMU: tri-axis accelerometer + tri-axis gyroscope @ 200 Hz</li>
+  <li>Up to 4 × GMSL2 cameras for visual-inertial odometry (VIO)</li>
+  <li><strong>xFusion · graph-optimisation tight coupling</strong>: raw GNSS observables, RTCM corrections, IMU pre-integration / dead-reckoning, and VIO visual factors are all entered as factors on a sliding-window factor graph and jointly optimised by non-linear MAP estimation (Ceres / GTSAM-class solver). No information is discarded between sensors — this is <em>not</em> EKF and <em>not</em> loose post-fusion. Solution latency 50 ms, pose @ 200 Hz.</li>
+  <li>Optional wheel-odometer ingress tightens UDR / ADR / HDR bounds further.</li>
+</ul>
+
+<h2>Camera subsystem — GMSL2 3 MP global shutter RGB</h2>
+<p>Standard and Slim 4×GMSL SKUs ship with up to four high-bandwidth GMSL2 camera lanes. Each lane carries an uncompressed YUV stream, hardware multi-camera epoch sync, and external trigger — ready for embodied-intelligence and perception workloads.</p>
+<table class="dt">
+<tr><th>Parameter</th><th>Value</th></tr>
+<tr><td>Sensor</td><td>RGGB Bayer · RGB</td></tr>
+<tr><td>Output resolution</td><td>2064 H × 1552 V (≈ 3.2 MP)</td></tr>
+<tr><td>Frame rate</td><td>30 fps @ full res · burst up to 125 fps</td></tr>
+<tr><td>Shutter</td><td>Global Shutter</td></tr>
+<tr><td>Output data depth</td><td>RAW 12-bit / 10-bit / 8-bit · uncompressed YUV out</td></tr>
+<tr><td>HDR support</td><td>Not in this SKU</td></tr>
+<tr><td>Camera interface</td><td>GMSL2 (Maxim / Analog Devices serializer-deserializer)</td></tr>
+<tr><td>Connector (camera-side)</td><td>Amphenol Fakra · Z-coded</td></tr>
+<tr><td>Operating temperature</td><td>−20 ~ +70 °C</td></tr>
+<tr><td>Mechanical</td><td>25 × 25 × 32.12 mm · &lt; 50 g</td></tr>
+<tr><td>Key features</td><td>Uncompressed YUV output · Global Shutter · low latency · external trigger · multi-camera hardware sync</td></tr>
+<tr><td>Reference application</td><td>Embodied intelligence — autonomous mobile robots, AMRs, outdoor / indoor navigation stacks</td></tr>
+</table>
+
+<h3>Reference assembly — PBx-A1 Standard + dual-camera bracket</h3>
+<p>A complete integration view of the Standard PBx-A1 with two GMSL2 cameras mounted on the Fixposition aluminium stereo bracket. Fakra Z-coded camera cables route directly into the PBx-A1's two GMSL camera ports; baseline is fixed by the bracket geometry for repeatable VIO calibration across the fleet.</p>
+<div class="pcb-preview">
+  <figure>
+    <img src="../uploads/pbx_with_cameras_assembly.jpg" alt="PBx-A1 Standard + 2 × GMSL2 cameras on Fixposition stereo bracket">
+    <figcaption>Top-down view — Standard PBx-A1 PCB (bottom) with the Fixposition aluminium stereo bracket carrying 2 × GMSL2 cameras (top). All four Fakra (Z-coded) cables terminate on the PBx-A1 GMSL camera ports.</figcaption>
+  </figure>
+  <figure>
+    <img src="../uploads/pbx_with_cameras_size_comparison.jpg" alt="PBx-A1 + bracket size comparison with hand">
+    <figcaption>Size reference — the entire PBx + stereo bracket assembly fits comfortably in one hand. Bracket is labelled "FIXPOSITION"; the PCB sits on pink ESD foam.</figcaption>
+  </figure>
+</div>
+
+<p style="margin-top:8px"><small>Camera deployment guide (mounting, calibration, trigger wiring): <a href="https://autosensee.feishu.cn/docx/AEo9di6oXo3ZyCxAzm6cF6ncnEf" target="_blank" rel="noopener">autosensee.feishu.cn — camera usage doc &nearr;</a></small></p>
+
+<h2>Key performance (xFusion)</h2>
+<table class="dt">
+<tr><th>Parameter</th><th>Condition</th><th>Value</th></tr>
+<tr><td>Solution latency</td><td>—</td><td>50 ms</td></tr>
+<tr><td>Horizontal position accuracy</td><td>At maximum performance</td><td>1.0 cm + 1 ppm</td></tr>
+<tr><td>Vertical position accuracy</td><td>At maximum performance</td><td>1.0 cm + 1 ppm</td></tr>
+<tr><td>Velocity with GNSS signal</td><td>Maximum operational</td><td>30 m/s</td></tr>
+<tr><td>Velocity in GNSS outages</td><td>Maximum operational</td><td>20 m/s</td></tr>
+<tr><td>Attitude accuracy</td><td>—</td><td>&lt; 0.4°</td></tr>
+<tr><td>Acquisition time</td><td>Cold / Hot / Aided</td><td>25 s / 2 s / 2 s</td></tr>
+</table>
+
+<h2>Recommended operating conditions (both variants)</h2>
+<p>VCC = 12.0 V, VIO = 3.3 V, T = 25 °C unless otherwise indicated.</p>
+<table class="dt">
+<tr><th>Parameter</th><th>Symbol</th><th>Min</th><th>Typ</th><th>Max</th><th>Unit</th></tr>
+<tr><td>Supply voltage</td><td>VCC</td><td>9</td><td>—</td><td>36</td><td>V</td></tr>
+<tr><td>Supply current (GNSS acquisition + fusion)</td><td>ICC</td><td>550</td><td>750</td><td>950</td><td>mA</td></tr>
+<tr><td>Input pin voltage range (digital IO)</td><td>VIN</td><td>0</td><td>—</td><td>3.3</td><td>V</td></tr>
+<tr><td>VIH</td><td>—</td><td>2.45</td><td>—</td><td>3.3</td><td>V</td></tr>
+<tr><td>VIL</td><td>—</td><td>0</td><td>—</td><td>0.8</td><td>V</td></tr>
+<tr><td>5V_OUT current limit</td><td>I5V_EXT</td><td>—</td><td>—</td><td>500</td><td>mA</td></tr>
+</table>
+
+<h2>Absolute maximum ratings (both variants)</h2>
+<table class="dt">
+<tr><th>Parameter</th><th>Min</th><th>Max</th><th>Unit</th></tr>
+<tr><td>Power supply voltage VCC (reverse-polarity protected)</td><td>-0.3</td><td>40</td><td>V</td></tr>
+<tr><td>Digital IO pin voltage VIO</td><td>-0.3</td><td>3.6</td><td>V</td></tr>
+<tr><td>CAN bus voltage (CANH or CANL)</td><td>-42</td><td>42</td><td>V</td></tr>
+<tr><td>GMSL2 camera voltage VCAM</td><td>-0.3</td><td>20</td><td>V</td></tr>
+<tr><td>RS-232 input voltage</td><td>-25</td><td>25</td><td>V</td></tr>
+<tr><td>RS-485 voltage</td><td>-24</td><td>24</td><td>V</td></tr>
+<tr><td>Storage temperature</td><td>-40</td><td>90</td><td>°C</td></tr>
+<tr><td>Operating temperature (non-condensing)</td><td>-40</td><td>85</td><td>°C</td></tr>
+<tr><td>Performance-guaranteed temperature</td><td>0</td><td>50</td><td>°C</td></tr>
+</table>
+
+<h2>Mechanical</h2>
+<table class="dt">
+<tr><th>Variant</th><th>Dimensions</th><th>Weight</th><th>Mounting</th></tr>
+<tr><td><span class="pill std">Standard</span></td><td>180 × 105 × 51 mm</td><td>623 g</td><td>Flange mount points</td></tr>
+<tr><td><span class="pill slim">Slim</span></td><td><span class="tbd">TBD</span></td><td><span class="tbd">TBD</span></td><td><span class="tbd">TBD</span></td></tr>
+</table>
+
+<h2>Interfaces (common set)</h2>
+<ul>
+  <li>UART: RS-232 (COM2 on Standard) and 3.3V TTL (COM1 on both)</li>
+  <li>Ethernet 1 GbE: TCP/IP, UDP, NTP, EtherCAT</li>
+  <li>CAN: CANopen, ISObus, J1939, NMEA 2000, CAN FD</li>
+  <li>Time pulse (PPS) × 2, time mark (EXTINT)</li>
+  <li>6 × GPIOs (TTL 3.3V, internal pull-down)</li>
+</ul>
+
+<h2>Compliance (target)</h2>
+<ul>
+  <li>RoHS compliant (lead-free, 2015/863/EU)</li>
+  <li>Green (halogen-free)</li>
+  <li>EU Radio Equipment Directive 2014/53/EU</li>
+  <li>Manufactured in ISO/TS 16949 certified sites</li>
+  <li>CE, WEEE, FCC, UKCA</li>
+</ul>
+
+<div class="callout">
+  <strong>Related documents</strong>
+  <ul class="note-list">
+    <li>PBx-A1 Integration Manual</li>
+    <li>PBx-A1 Product Flyer</li>
+    <li>PBx-A1 Quick Start Guide</li>
+  </ul>
+  Drop the final versions into <code>../uploads/</code> and they will be referenced from the next revision.
+</div>
+
+<footer class="doc">
+  <span><a href="index.html">&larr; Index</a></span>
+  <span><a href="02_pinout_standard.html">Next: Standard Pinout &rarr;</a></span>
+</footer>
+</div>
+</body>
+</html>

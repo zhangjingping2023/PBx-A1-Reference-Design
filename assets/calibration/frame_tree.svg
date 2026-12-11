@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" font-family="-apple-system,Segoe UI,Roboto,PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif">
+<style>
+.frame{fill:none;stroke:#dde2ea;stroke-width:1}
+.bg{fill:#fafbfd}
+.title{font-size:14px;font-weight:700;fill:#1f2532}
+.sub{font-size:11px;fill:#5b6577}
+.lbl{font-size:11px;font-weight:700;fill:#1f2532}
+.lbl-sub{font-size:10px;fill:#5b6577}
+.lbl-axis-x{font-size:11px;font-weight:700;fill:#d32f2f}
+.lbl-axis-y{font-size:11px;font-weight:700;fill:#0d8a5d}
+.lbl-axis-z{font-size:11px;font-weight:700;fill:#1c5fbf}
+.stage{fill:#ffffff;stroke:#dde2ea;stroke-width:1;rx:10}
+.stage-num{fill:#1c5fbf;rx:50%}
+.stage-num-text{font-size:14px;font-weight:800;fill:#fff;text-anchor:middle;dominant-baseline:central}
+.stage-title{font-size:12px;font-weight:700;fill:#1f2532}
+.stage-sub{font-size:9.5px;fill:#5b6577}
+.flow-arrow{stroke:#384256;stroke-width:3;fill:none}
+.tree-line{stroke:#9aa3b3;stroke-width:1.5;fill:none}
+.tree-node{fill:#fff;stroke:#1c5fbf;stroke-width:1.5;rx:8}
+.tree-node-root{fill:#1c5fbf;stroke:#0a2a5e;stroke-width:1.5;rx:8}
+.tree-node-cand{fill:#fff;stroke:#9aa3b3;stroke-width:1.5;stroke-dasharray:4 3;rx:8}
+.tree-text{font-size:12px;font-weight:700;fill:#1f2532;text-anchor:middle;dominant-baseline:central}
+.tree-text-w{fill:#fff}
+.tree-edge-label{font-size:9px;fill:#5b6577}
+</style>
+
+<rect class="frame bg" x="0.5" y="0.5" width="1199" height="359" rx="10"/>
+<text class="title" x="20" y="28">Frame tree（板卡集成 · IMU1 ≡ VRTK ≡ PBX 原点零基线）</text>
+<text class="sub" x="20" y="48">所有外参从 IMU1 开始量；IMU1↔VRTK 显式 0；IMU2 是 candidate（虚线）；FP 驱动自己 publish 的 frame 在 URDF 里不要重复 declare。</text>
+<rect class="tree-node-root" x="500" y="80" width="200" height="56"/><text class="tree-text tree-text-w" x="600.0" y="108.0">IMU1 ≡ VRTK ≡ origin</text>
+<text class="lbl-sub" x="600.0" y="150" text-anchor="middle" fill="#5b6577">↓ pos=(0,0,0) phi=(0,0,0)</text>
+<rect class="tree-node" x="120" y="220" width="110" height="50"/><text class="tree-text " x="175.0" y="245.0">CAM1</text>
+<path class="tree-line" d="M 600.0 136 L 600.0 178.0 L 175.0 178.0 L 175.0 220"/>
+<rect class="tree-node" x="250" y="220" width="110" height="50"/><text class="tree-text " x="305.0" y="245.0">CAM2</text>
+<path class="tree-line" d="M 600.0 136 L 600.0 178.0 L 305.0 178.0 L 305.0 220"/>
+<rect class="tree-node-cand" x="380" y="220" width="110" height="50"/><text class="tree-text " x="435.0" y="245.0">IMU2 (cand.)</text>
+<path class="tree-line" d="M 600.0 136 L 600.0 178.0 L 435.0 178.0 L 435.0 220"/>
+<rect class="tree-node" x="520" y="220" width="110" height="50"/><text class="tree-text " x="575.0" y="245.0">GNSS1 ant</text>
+<path class="tree-line" d="M 600.0 136 L 600.0 178.0 L 575.0 178.0 L 575.0 220"/>
+<rect class="tree-node" x="650" y="220" width="110" height="50"/><text class="tree-text " x="705.0" y="245.0">GNSS2 ant</text>
+<path class="tree-line" d="M 600.0 136 L 600.0 178.0 L 705.0 178.0 L 705.0 220"/>
+<rect class="tree-node" x="790" y="220" width="110" height="50"/><text class="tree-text " x="845.0" y="245.0">Wheel odom</text>
+<path class="tree-line" d="M 600.0 136 L 600.0 178.0 L 845.0 178.0 L 845.0 220"/>
+<rect class="tree-node" x="920" y="220" width="110" height="50"/><text class="tree-text " x="975.0" y="245.0">LiDAR / etc</text>
+<path class="tree-line" d="M 600.0 136 L 600.0 178.0 L 975.0 178.0 L 975.0 220"/>
+<g transform="translate(20 290)">
+<rect class="tree-node-root" x="0" y="0" width="20" height="14"/>
+<text class="lbl-sub" x="28" y="11">root（基准）</text>
+<rect class="tree-node" x="130" y="0" width="20" height="14"/>
+<text class="lbl-sub" x="158" y="11">客户填外参</text>
+<rect class="tree-node-cand" x="260" y="0" width="20" height="14"/>
+<text class="lbl-sub" x="288" y="11">candidate · Fixposition 出</text>
+</g>
+</svg>

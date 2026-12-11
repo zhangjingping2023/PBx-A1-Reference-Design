@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>03 · Slim Pinout — PBx-A1 Reference Design (EN)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc">
+  <div class="crumbs"><a href="index.html">EN Index</a> &rsaquo; 03 · Slim Pinout</div>
+  <h1>Slim Variant — Pinout <span class="pill slim" style="vertical-align:middle">Slim</span></h1>
+  <div class="sub">Reduced-footprint OEM board. Molex Micro-Fit 3.0 board-side headers, RJ45 Ethernet, 3-pin DC inlet.</div>
+</header>
+
+<nav class="navstrip">
+  <a href="index.html">Index</a>
+  <a href="01_product_overview.html">01 Overview</a>
+  <a href="02_pinout_standard.html">02 Standard</a>
+  <a class="current" href="03_pinout_slim.html">03 Slim</a>
+  <a href="04_wiring_example_S100.html">04 Wiring Example</a>
+  <a href="05_variant_comparison.html">05 Diff Summary</a>
+  <a href="06_workflow_steps.html">06 Steps</a>
+  <a href="07_calibration.html">07 Calibration</a>
+</nav>
+
+<figure style="margin:8px 0 18px;text-align:center">
+  <img src="../uploads/PBx-A1_PCB_Slim.jpg" alt="PBx-A1 Slim PCB — front edge with Molex Micro-Fit connectors and RJ45" style="max-width:100%;border:1px solid var(--line);border-radius:8px">
+  <figcaption style="font-size:12px;color:var(--muted);margin-top:6px">PBx-A1 Slim board — black Molex Micro-Fit 3.0 right-angle headers (Power 3-pin · COM1 12-pin · COM2 16-pin) and RJ45 jack on the right.</figcaption>
+</figure>
+
+<h2>Connectors on the Slim variant</h2>
+<table class="dt">
+<tr><th>Port</th><th>Function</th><th>Board-side connector</th><th>Pins</th></tr>
+<tr><td>Power</td><td>DC inlet (DC_IN + GND + Earth)</td><td>Molex Micro-Fit 3.0, 3.00 mm pitch, single row, right-angle, PCB lock — <a href="https://www.molex.com/en-us/products/part-detail/436500300">P/N 43650-0300</a></td><td>3</td></tr>
+<tr><td>COM1</td><td>UART1 TTL + CAN + GNSS1 PPS + GPIO1–4</td><td>Molex Micro-Fit 3.0, dual row, right-angle — <a href="https://www.molex.com/en-us/products/part-detail/430451200">P/N 43045-1200</a></td><td>12</td></tr>
+<tr><td>COM2</td><td>PWR_OFF_SW + GNSS2 PPS/EXTINT + GPIO5–6 + RS-232 + RS-485 + WAKE-UP</td><td>Molex Micro-Fit 3.0, dual row, right-angle — <a href="https://www.molex.com/en-us/products/part-detail/430451600">P/N 43045-1600</a></td><td>16</td></tr>
+<tr><td>Ethernet</td><td>1 GbE</td><td>RJ45 (shielded recommended)</td><td>8</td></tr>
+<tr><td>GNSS 1 / GNSS 2</td><td>Antenna feed + bias</td><td>Fakra (male, 50 Ω)</td><td>—</td></tr>
+<tr><td>GMSL 1 / GMSL 2</td><td>GMSL2 camera</td><td>Fakra (Z-coded)</td><td>—</td></tr>
+</table>
+
+<figure class="connector-fig">
+  <img src="../uploads/connectors/slim_pin_definition.png" alt="PBx-A1 Slim board-side connectors, mating face — Power 3-pin, COM1 12-pin and COM2 16-pin Micro-Fit headers plus the RJ45 jack, with pin numbers marked in magenta and the pin-1 datum arrow at the board edge" style="max-width:1000px;width:100%;height:auto">
+  <figcaption>PBx-A1 Slim board-side connectors seen from the mating side — Power 3-pin, COM1 12-pin and COM2 16-pin Micro-Fit headers plus the RJ45 jack on the right. Pin numbers are marked in magenta; the magenta arrow points at the board edge used as the pin-1 datum.</figcaption>
+</figure>
+
+<figure class="connector-fig">
+  <object type="image/svg+xml" data="../assets/connectors/slim_pwr_3pin.svg" aria-label="EN: Slim · Power 3-pin Molex Micro-Fit (P/N 43650-0300) — cable mating face." style="width:100%;max-width:1000px"></object>
+  <figcaption>EN: Slim · Power 3-pin Molex Micro-Fit (P/N 43650-0300) — cable mating face.</figcaption>
+</figure>
+<h2>Power connector (3-pin Micro-Fit)</h2>
+<table class="dt">
+<tr><th class="num">Pin</th><th>Symbol</th><th>Functionality</th><th>Notes</th></tr>
+<tr><td class="num">1</td><td class="sig-power">DC_IN</td><td>DC power input</td><td>9–36 V, ~10 W typ. Recommend 1.5 A @ 10 V PSU (50 % margin)</td></tr>
+<tr><td class="num">2</td><td class="sig-gnd">GND</td><td>Power ground</td><td>Common GND with COM1/COM2</td></tr>
+<tr><td class="num">3</td><td class="sig-gnd">GND_EARTH</td><td>Chassis / protective earth</td><td>Tie to chassis/PE on host platform</td></tr>
+</table>
+
+<figure class="connector-fig">
+  <object type="image/svg+xml" data="../assets/connectors/slim_com1_12pin.svg" aria-label="EN: Slim · COM1 12-pin Molex Micro-Fit dual row (P/N 43045-1200)." style="width:100%;max-width:1000px"></object>
+  <figcaption>EN: Slim · COM1 12-pin Molex Micro-Fit dual row (P/N 43045-1200).</figcaption>
+</figure>
+<h2>COM1 connector (12-pin Micro-Fit, dual row)</h2>
+<table class="dt">
+<tr><th class="num">Pin</th><th>Wire colour</th><th>Symbol</th><th>Functionality</th><th>Signal type</th></tr>
+<tr><td class="num">1</td><td><span class="wire w-brown">Brown</span></td><td class="sig-power">VCC5S_EXT</td><td>Switchable 5 V power supply for external peripherals</td><td>Power</td></tr>
+<tr><td class="num">2</td><td><span class="wire w-blue">Blue</span></td><td class="sig-gnd">GND</td><td>Ground</td><td>Power</td></tr>
+<tr><td class="num">3</td><td><span class="wire w-white">White</span></td><td class="sig-pps">GNSS1_1PPS_3V3</td><td>PPS from GNSS1 (LG290P)</td><td>PPS</td></tr>
+<tr><td class="num">4</td><td><span class="wire w-green">Green</span></td><td class="sig-uart">COM_SOUT1</td><td>UART1 Tx (TTL 3.0 V)</td><td>UART</td></tr>
+<tr><td class="num">5</td><td><span class="wire w-pink">Pink</span></td><td class="sig-uart">COM_SIN1</td><td>UART1 Rx (TTL 3.0 V)</td><td>UART</td></tr>
+<tr><td class="num">6</td><td><span class="wire w-yellow">Yellow</span></td><td class="sig-gnd">GND_CAN</td><td>CAN ground</td><td>Power</td></tr>
+<tr><td class="num">7</td><td><span class="wire w-black">Black</span></td><td class="sig-gpio">TP1_GPIO4</td><td>General purpose IO</td><td>GPIO</td></tr>
+<tr><td class="num">8</td><td><span class="wire w-grey">Grey</span></td><td class="sig-gpio">TP1_GPIO3</td><td>General purpose IO</td><td>GPIO</td></tr>
+<tr><td class="num">9</td><td><span class="wire w-red">Red</span></td><td class="sig-gpio">TP1_GPIO2</td><td>General purpose IO</td><td>GPIO</td></tr>
+<tr><td class="num">10</td><td><span class="wire w-violet">Violet</span></td><td class="sig-gpio">TP1_GPIO1</td><td>General purpose IO</td><td>GPIO</td></tr>
+<tr><td class="num">11</td><td><span class="wire w-orange">Orange</span></td><td class="sig-can">CAN_L</td><td>CAN low</td><td>CAN bus</td></tr>
+<tr><td class="num">12</td><td><span class="wire w-lightblue">Light Blue</span></td><td class="sig-can">CAN_H</td><td>CAN high</td><td>CAN bus</td></tr>
+</table>
+
+<figure class="connector-fig">
+  <object type="image/svg+xml" data="../assets/connectors/slim_com2_16pin.svg" aria-label="EN: Slim · COM2 16-pin Molex Micro-Fit dual row (P/N 43045-1600)." style="width:100%;max-width:1000px"></object>
+  <figcaption>EN: Slim · COM2 16-pin Molex Micro-Fit dual row (P/N 43045-1600).</figcaption>
+</figure>
+<h2>COM2 connector (16-pin Micro-Fit, dual row)</h2>
+<table class="dt">
+<tr><th class="num">Pin</th><th>Wire colour</th><th>Symbol</th><th>Functionality</th><th>Signal type</th></tr>
+<tr><td class="num">1</td><td><span class="wire w-brown">Brown</span></td><td class="sig-power">VCC5S_EXT</td><td>Switchable 5 V power supply</td><td>Power</td></tr>
+<tr><td class="num">2</td><td><span class="wire w-blue">Blue</span></td><td class="sig-gnd">GND</td><td>Ground</td><td>Power</td></tr>
+<tr><td class="num">3</td><td><span class="wire w-white">White</span></td><td class="sig-ctrl">PWR_OFF_SW</td><td>Pull LOW to power off the board</td><td>Control</td></tr>
+<tr><td class="num">4</td><td><span class="wire w-green">Green</span></td><td class="sig-pps">GNSS2_1PPS_3V3</td><td>PPS from GNSS2 (ZED-X20P)</td><td>PPS</td></tr>
+<tr><td class="num">5</td><td><span class="wire w-pink">Pink</span></td><td class="sig-gnd">GND</td><td>Ground</td><td>Power</td></tr>
+<tr><td class="num">6</td><td><span class="wire w-yellow">Yellow</span></td><td class="sig-gpio">GPIO6</td><td>General purpose IO</td><td>GPIO</td></tr>
+<tr><td class="num">7</td><td><span class="wire w-black">Black</span></td><td class="sig-rsv">—</td><td>Reserved</td><td>N/C</td></tr>
+<tr><td class="num">8</td><td><span class="wire w-grey">Grey</span></td><td class="sig-uart">RS-485_B</td><td>RS-485 V−</td><td>RS-485</td></tr>
+<tr><td class="num">9</td><td><span class="wire w-red">Red</span></td><td class="sig-gnd">GND</td><td>Ground</td><td>Power</td></tr>
+<tr><td class="num">10</td><td><span class="wire w-violet">Violet</span></td><td class="sig-uart">RS-232_SIN</td><td>UART2 RS-232 Rx</td><td>RS-232</td></tr>
+<tr><td class="num">11</td><td><span class="wire w-orange">Orange</span></td><td class="sig-uart">RS-232_SOUT</td><td>UART2 RS-232 Tx</td><td>RS-232</td></tr>
+<tr><td class="num">12</td><td><span class="wire w-red-white">Red/White</span></td><td class="sig-ctrl">WAKE-UP</td><td>Wake from suspend (rising-edge pulse)</td><td>Control</td></tr>
+<tr><td class="num">13</td><td><span class="wire w-green-white">Green/White</span></td><td class="sig-gpio">GNSS2_EXTINT_3V3</td><td>External interrupt to GNSS2</td><td>GPIO</td></tr>
+<tr><td class="num">14</td><td><span class="wire w-black-white">Black/White</span></td><td class="sig-gpio">GPIO5</td><td>General purpose IO</td><td>GPIO</td></tr>
+<tr><td class="num">15</td><td><span class="wire w-orange-white">Orange/White</span></td><td class="sig-rsv">—</td><td>Reserved</td><td>N/C</td></tr>
+<tr><td class="num">16</td><td><span class="wire w-brown-white">Brown/White</span></td><td class="sig-uart">RS-485_A</td><td>RS-485 V+</td><td>RS-485</td></tr>
+</table>
+
+<figure class="connector-fig">
+  <object type="image/svg+xml" data="../assets/connectors/slim_eth_rj45.svg" aria-label="EN: Slim · Ethernet · RJ45 (8P8C, T568B colour code)." style="width:100%;max-width:1000px"></object>
+  <figcaption>EN: Slim · Ethernet · RJ45 (8P8C, T568B colour code).</figcaption>
+</figure>
+<h2>Ethernet (RJ45)</h2>
+<p>Standard RJ45 (T568A or T568B), 10/100/1000 BASE-T auto-negotiation, MDI/MDI-X. Shielded RJ45 (FTP/STP) is recommended in vehicle and industrial deployments to satisfy EMC budgets.</p>
+<table class="dt">
+<tr><th class="num">Pin</th><th>Signal (T568B)</th><th>GbE pair</th></tr>
+<tr><td class="num">1</td><td>TX+ / BI_DA+</td><td>Pair A</td></tr>
+<tr><td class="num">2</td><td>TX− / BI_DA−</td><td>Pair A</td></tr>
+<tr><td class="num">3</td><td>RX+ / BI_DB+</td><td>Pair B</td></tr>
+<tr><td class="num">4</td><td>BI_DC+</td><td>Pair C</td></tr>
+<tr><td class="num">5</td><td>BI_DC−</td><td>Pair C</td></tr>
+<tr><td class="num">6</td><td>RX− / BI_DB−</td><td>Pair B</td></tr>
+<tr><td class="num">7</td><td>BI_DD+</td><td>Pair D</td></tr>
+<tr><td class="num">8</td><td>BI_DD−</td><td>Pair D</td></tr>
+</table>
+
+<h2>GNSS &amp; GMSL camera (Fakra) — same as Standard</h2>
+<p>GNSS antennas via male Fakra (50 Ω) with 5 V bias supply (≤100 mA). GMSL2 cameras via Z-coded Fakra, ~12 V supply, 600 mA typical current-limited. Cable length ≤15 cm where indicated by the camera vendor.</p>
+
+<h2>Recommended mating cable / harness</h2>
+<div class="callout">
+  <strong>Customer harness recommendation (Slim)</strong>
+  Build wire harnesses against the Molex Micro-Fit 3.0 family so they mate cleanly with the on-board headers. Suggested mating side:
+  <ul class="note-list">
+    <li>Power (3-pin board header <a href="https://www.molex.com/en-us/products/part-detail/436500300">43650-0300</a>) → use a Micro-Fit 3.0 receptacle housing with crimp terminals (e.g. Molex 43645-0300 + 43030-xxxx terminals). Wire gauge per current budget; 20 AWG is a safe default for the typical ~1 A @ 10 V load.</li>
+    <li>COM1 (12-pin dual-row header <a href="https://www.molex.com/en-us/products/part-detail/430451200">43045-1200</a>) → mating receptacle 43025-1200 family (or equivalent) with appropriate crimp terminals; 24–22 AWG twisted pair for CAN and UART.</li>
+    <li>COM2 (16-pin dual-row header <a href="https://www.molex.com/en-us/products/part-detail/430451600">43045-1600</a>) → mating receptacle 43025-1600 family with crimp terminals.</li>
+    <li>Ethernet → shielded CAT5e or higher RJ45 patch cable; CAT6 if your run is &gt;30 m or you need EMC margin.</li>
+    <li>GNSS / GMSL → Fakra-to-Fakra cables sized to your antenna and camera locations; keep RF cables away from CAN/UART harness.</li>
+  </ul>
+  Final manufacturer-specific part numbers (terminals, housings, retention clips) depend on each customer's wiring practice — please confirm with your harness supplier against the Molex datasheets linked above.
+</div>
+
+<div class="callout warn">
+  <strong>Signal-integrity reminders</strong>
+  <ul class="note-list">
+    <li>CAN: use twisted pair, terminate with 120 Ω at both bus ends.</li>
+    <li>UART: keep away from power lines; PBx UART1 is 3.0 V TTL but tolerates direct 3.3 V hosts.</li>
+    <li>PWR_OFF_SW (COM2 pin 3): leave as HIGH or as an input on boot — driving it LOW shuts the board down.</li>
+    <li>WAKE-UP (COM2 pin 12): brief HIGH pulse to wake — do <em>not</em> hold HIGH continuously.</li>
+    <li>VCC5S_EXT (COM1/COM2 pin 1) is an output of the PBx, never connect to host VCC.</li>
+  </ul>
+</div>
+
+<footer class="doc">
+  <span><a href="02_pinout_standard.html">&larr; Standard</a></span>
+  <span><a href="04_wiring_example_S100.html">Next: Wiring Example &rarr;</a></span>
+</footer>
+</div>
+</body>
+</html>

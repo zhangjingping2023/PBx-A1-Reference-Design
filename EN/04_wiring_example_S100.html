@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>04 · Wiring Example (Slim &harr; S100 RDK) — PBx-A1 Reference Design (EN)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc">
+  <div class="crumbs"><a href="index.html">EN Index</a> &rsaquo; 04 · Wiring Example (Slim &harr; S100 RDK)</div>
+  <h1>Wiring Example — PBx-A1 Slim &harr; S100 RDK + MCU Expansion Board</h1>
+  <div class="sub">A worked reference wiring for the <span class="pill slim">Slim</span> variant against a representative host. Use this as a template; the Standard variant follows the same logical mapping with its own pin numbers.</div>
+</header>
+
+<nav class="navstrip">
+  <a href="index.html">Index</a>
+  <a href="01_product_overview.html">01 Overview</a>
+  <a href="02_pinout_standard.html">02 Standard</a>
+  <a href="03_pinout_slim.html">03 Slim</a>
+  <a class="current" href="04_wiring_example_S100.html">04 Wiring Example</a>
+  <a href="05_variant_comparison.html">05 Diff Summary</a>
+  <a href="06_workflow_steps.html">06 Steps</a>
+  <a href="07_calibration.html">07 Calibration</a>
+</nav>
+
+<h2>Power scheme</h2>
+<div class="callout">
+  <strong>Independent power, common ground</strong>
+  <ul class="note-list">
+    <li>PBx-A1 (Slim): independent DC inlet, 9–36 V, ~10 W. Recommend a 1.5 A @ 10 V PSU (50 % margin).</li>
+    <li>S100 RDK: independent 12–20 V DC, up to 150 W (included 90 W adapter).</li>
+    <li><strong>VCC5S_EXT (brown wire) is NOT connected to S100</strong> — insulate with heat-shrink.</li>
+    <li>Only GND is shared between the two devices to establish a common reference.</li>
+  </ul>
+</div>
+
+<h2>1. PBx 12-pin (COM1) → S100 / MCU expansion board</h2>
+<table class="dt">
+<tr><th class="num">#</th><th>PBX pin</th><th>Wire colour</th><th>PBX signal</th><th>→</th><th>Target pin / port</th><th>Target signal</th><th>Notes</th></tr>
+
+<tr class="section-head"><td colspan="8">Power / Ground</td></tr>
+<tr><td class="num">1</td><td>1</td><td><span class="wire w-brown">Brown</span></td><td class="sig-power">VCC5S_EXT</td><td class="center">✕</td><td class="nc">N/C — insulate</td><td>—</td><td>Do not connect to host VCC</td></tr>
+<tr><td class="num">2</td><td>2</td><td><span class="wire w-blue">Blue</span></td><td class="sig-gnd">GND</td><td class="center">→</td><td>S100 Pin 6</td><td>GND</td><td>Common ground</td></tr>
+<tr><td class="num">3</td><td>4</td><td><span class="wire w-green">Green</span></td><td class="sig-gnd">GND_CAN</td><td class="center">→</td><td>S100 Pin 9</td><td>GND</td><td>CAN GND tied to common GND</td></tr>
+
+<tr class="section-head"><td colspan="8">UART (3.0 V TTL ↔ 3.3 V TTL, directly compatible)</td></tr>
+<tr><td class="num">4</td><td>5</td><td><span class="wire w-pink">Pink</span></td><td class="sig-uart">COM_SOUT1 (Tx)</td><td class="center">→</td><td>S100 Pin 10</td><td>UART2_RX_3V3</td><td><strong>Crossed</strong>: PBX Tx → host Rx</td></tr>
+<tr><td class="num">5</td><td>6</td><td><span class="wire w-yellow">Yellow</span></td><td class="sig-uart">COM_SIN1 (Rx)</td><td class="center">→</td><td>S100 Pin 8</td><td>UART2_TX_3V3</td><td><strong>Crossed</strong>: PBX Rx ← host Tx</td></tr>
+
+<tr class="section-head"><td colspan="8">GNSS PPS</td></tr>
+<tr><td class="num">6</td><td>7</td><td><span class="wire w-black">Black</span></td><td class="sig-pps">GNSS1_1PPS_3V3</td><td class="center">→</td><td>S100 Pin 11</td><td>40PIN_GPIO0</td><td>PPS → GPIO interrupt, rising edge</td></tr>
+
+<tr class="section-head"><td colspan="8">GPIO</td></tr>
+<tr><td class="num">7</td><td>8</td><td><span class="wire w-grey">Grey</span></td><td class="sig-gpio">TP1_GPIO3</td><td class="center">→</td><td>S100 Pin 13</td><td>40PIN_GPIO1</td><td>—</td></tr>
+<tr><td class="num">8</td><td>9</td><td><span class="wire w-red">Red</span></td><td class="sig-gpio">TP1_GPIO2</td><td class="center">→</td><td>S100 Pin 15</td><td>40PIN_GPIO2</td><td>—</td></tr>
+<tr><td class="num">9</td><td>10</td><td><span class="wire w-violet">Violet</span></td><td class="sig-gpio">TP1_GPIO1</td><td class="center">→</td><td>S100 Pin 16</td><td>40PIN_GPIO6</td><td>—</td></tr>
+<tr><td class="num">10</td><td>12</td><td><span class="wire w-lightblue">Light Blue</span></td><td class="sig-gpio">TP1_GPIO4</td><td class="center">→</td><td>S100 Pin 18</td><td>40PIN_GPIO7</td><td>—</td></tr>
+
+<tr class="section-head"><td colspan="8">CAN bus → MCU expansion board</td></tr>
+<tr><td class="num">11</td><td>3</td><td><span class="wire w-white">White</span></td><td class="sig-can">CAN_H</td><td class="center">→</td><td>MCU CAN_FD #N</td><td>CAN_H (MCP2542)</td><td>Use any of the 5 × CAN_FD ports</td></tr>
+<tr><td class="num">12</td><td>11</td><td><span class="wire w-orange">Orange</span></td><td class="sig-can">CAN_L</td><td class="center">→</td><td>MCU CAN_FD #N</td><td>CAN_L (MCP2542)</td><td>Same port as CAN_H</td></tr>
+</table>
+
+<h2>2. PBx 16-pin (COM2) → S100 / MCU expansion board</h2>
+<table class="dt">
+<tr><th class="num">#</th><th>PBX pin</th><th>Wire colour</th><th>PBX signal</th><th>→</th><th>Target pin / port</th><th>Target signal</th><th>Notes</th></tr>
+
+<tr class="section-head"><td colspan="8">Power / Ground</td></tr>
+<tr><td class="num">1</td><td>1</td><td><span class="wire w-brown">Brown</span></td><td class="sig-power">VCC5S_EXT</td><td class="center">✕</td><td class="nc">N/C — insulate</td><td>—</td><td>Output of the PBx; do not feed back</td></tr>
+<tr><td class="num">2</td><td>2</td><td><span class="wire w-blue">Blue</span></td><td class="sig-gnd">GND</td><td class="center">→</td><td>S100 Pin 14</td><td>GND</td><td>—</td></tr>
+<tr><td class="num">3</td><td>5</td><td><span class="wire w-pink">Pink</span></td><td class="sig-gnd">GND</td><td class="center">→</td><td>S100 Pin 20</td><td>GND</td><td>—</td></tr>
+<tr><td class="num">4</td><td>9</td><td><span class="wire w-red">Red</span></td><td class="sig-gnd">GND</td><td class="center">→</td><td>S100 Pin 25</td><td>GND</td><td>—</td></tr>
+
+<tr class="section-head"><td colspan="8">GNSS PPS / EXTINT</td></tr>
+<tr><td class="num">5</td><td>4</td><td><span class="wire w-green">Green</span></td><td class="sig-pps">GNSS2_1PPS_3V3</td><td class="center">→</td><td>S100 Pin 29</td><td>40PIN_GPIO3</td><td>PPS → GPIO interrupt</td></tr>
+<tr><td class="num">6</td><td>13</td><td><span class="wire w-green-white">Green/White</span></td><td class="sig-pps">GNSS2_EXTINT_3V3</td><td class="center">→</td><td>S100 Pin 36</td><td>40PIN_GPIO9</td><td>S100 drives external interrupt to GNSS2</td></tr>
+
+<tr class="section-head"><td colspan="8">GPIO</td></tr>
+<tr><td class="num">7</td><td>6</td><td><span class="wire w-yellow">Yellow</span></td><td class="sig-gpio">GPIO6</td><td class="center">→</td><td>S100 Pin 31</td><td>40PIN_GPIO4</td><td>—</td></tr>
+<tr><td class="num">8</td><td>14</td><td><span class="wire w-black-white">Black/White</span></td><td class="sig-gpio">GPIO5</td><td class="center">→</td><td>S100 Pin 37</td><td>40PIN_GPIO5</td><td>—</td></tr>
+
+<tr class="section-head"><td colspan="8">Control signals</td></tr>
+<tr><td class="num">9</td><td>3</td><td><span class="wire w-white">White</span></td><td class="sig-ctrl">PWR_OFF_SW</td><td class="center">→</td><td>S100 Pin 22</td><td>40PIN_GPIO8</td><td>LOW = PBX off; init HIGH/INPUT</td></tr>
+<tr><td class="num">10</td><td>12</td><td><span class="wire w-red-white">Red/White</span></td><td class="sig-ctrl">WAKE-UP</td><td class="center">→</td><td>S100 Pin 33</td><td>GPIO_CAM4</td><td>Rising edge pulse wakes PBX</td></tr>
+
+<tr class="section-head"><td colspan="8">Not connected — insulate</td></tr>
+<tr><td class="num">11</td><td>7</td><td><span class="wire w-black">Black</span></td><td class="sig-rsv">—</td><td class="center">✕</td><td>—</td><td>—</td><td>Reserved</td></tr>
+<tr><td class="num">12</td><td>8</td><td><span class="wire w-grey">Grey</span></td><td class="sig-rsv">RS-485_B</td><td class="center">✕</td><td>—</td><td>—</td><td>RS-485 not used in this example</td></tr>
+<tr><td class="num">13</td><td>10</td><td><span class="wire w-violet">Violet</span></td><td class="sig-rsv">RS-232_SIN</td><td class="center">✕</td><td>—</td><td>—</td><td>RS-232 not used in this example</td></tr>
+<tr><td class="num">14</td><td>11</td><td><span class="wire w-orange">Orange</span></td><td class="sig-rsv">RS-232_SOUT</td><td class="center">✕</td><td>—</td><td>—</td><td>RS-232 not used in this example</td></tr>
+<tr><td class="num">15</td><td>15</td><td><span class="wire w-orange-white">Orange/White</span></td><td class="sig-rsv">—</td><td class="center">✕</td><td>—</td><td>—</td><td>Reserved</td></tr>
+<tr><td class="num">16</td><td>16</td><td><span class="wire w-brown-white">Brown/White</span></td><td class="sig-rsv">RS-485_A</td><td class="center">✕</td><td>—</td><td>—</td><td>RS-485 not used in this example</td></tr>
+</table>
+
+<h2>3. Ethernet wiring</h2>
+<table class="dt">
+<tr><th>From</th><th>To</th><th>Cable</th><th>Notes</th></tr>
+<tr><td>PBx-A1 Slim — RJ45</td><td>MCU expansion GbE port (RTL8211F, RGMII)</td><td>Shielded CAT5e or higher</td><td>10/100/1000 auto-negotiation; CAT6 if run &gt; 30 m or noisy environment</td></tr>
+</table>
+
+<h2>4. Critical technical notes</h2>
+<table class="dt">
+<tr><th>Topic</th><th>Details</th></tr>
+<tr><td>⚠️ UART crossing</td><td>PBX Tx (pink) → S100 Rx; PBX Rx (yellow) ← S100 Tx. Must be crossed or no communication.</td></tr>
+<tr><td>⚡ CAN termination</td><td>Bus needs 120 Ω at both ends. MCU expansion board has a jumper; enable PBx-side termination if PBx is at a bus end.</td></tr>
+<tr><td>⚡ Voltage compatibility</td><td>S100 = 3.3 V logic; PBx UART = 3.0 V TTL — directly compatible, no level shifter.</td></tr>
+<tr><td>⚠️ PWR_OFF_SW</td><td>LOW = PBX off. Initialise as HIGH or INPUT during host boot to avoid accidental shutdown.</td></tr>
+<tr><td>⚠️ WAKE-UP</td><td>Send a brief HIGH pulse to wake; do <em>not</em> hold HIGH continuously.</td></tr>
+<tr><td>⚡ Unused wires</td><td>VCC5S_EXT (brown), RS-232 (violet/orange), RS-485 (grey/brown-white), reserved (black/orange-white) — heat-shrink and insulate.</td></tr>
+<tr><td>⚡ Signal integrity</td><td>CAN: twisted pair. UART: away from power. Ethernet: CAT5e or higher. CAN bus length ≤ 40 m @ 1 Mbps.</td></tr>
+</table>
+
+<div class="callout">
+  <strong>Note</strong>
+  This worked example uses the Slim variant against the S100 RDK + MCU expansion as a reference. The mapping logic transfers directly to the <span class="pill std">Standard</span> variant — just substitute the COM2 pin numbers from <a href="02_pinout_standard.html">page 02</a> and remove the WAKE-UP / RS-485 lines that are not exposed on Standard's COM2 in the same way.
+</div>
+
+<footer class="doc">
+  <span><a href="03_pinout_slim.html">&larr; Slim Pinout</a></span>
+  <span><a href="05_variant_comparison.html">Next: Variant Differences &rarr;</a></span>
+</footer>
+</div>
+</body>
+</html>

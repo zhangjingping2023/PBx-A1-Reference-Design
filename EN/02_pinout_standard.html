@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>02 · Standard Pinout — PBx-A1 Reference Design (EN)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc">
+  <div class="crumbs"><a href="index.html">EN Index</a> &rsaquo; 02 · Standard Pinout</div>
+  <h1>Standard Variant — Pinout <span class="pill std" style="vertical-align:middle">Standard</span></h1>
+  <div class="sub">Follows the production PBx-A1 datasheet v1.0. Connector physical part numbers TBD pending confirmation.</div>
+</header>
+
+<nav class="navstrip">
+  <a href="index.html">Index</a>
+  <a href="01_product_overview.html">01 Overview</a>
+  <a class="current" href="02_pinout_standard.html">02 Standard</a>
+  <a href="03_pinout_slim.html">03 Slim</a>
+  <a href="04_wiring_example_S100.html">04 Wiring Example</a>
+  <a href="05_variant_comparison.html">05 Diff Summary</a>
+  <a href="06_workflow_steps.html">06 Steps</a>
+  <a href="07_calibration.html">07 Calibration</a>
+</nav>
+
+<figure style="margin:8px 0 18px;text-align:center">
+  <img src="../uploads/PBx-A1_PCB_Standard.jpg" alt="PBx-A1 Standard PCB — front edge with M12 connectors" style="max-width:100%;border:1px solid var(--line);border-radius:8px">
+  <figcaption style="font-size:12px;color:var(--muted);margin-top:6px">PBx-A1 Standard board — four M12 circular metal connectors along the front edge (Power · COM1 · COM2 · Ethernet X-coded).</figcaption>
+</figure>
+
+<figure class="connector-fig">
+  <img src="../uploads/connectors/std_front_panel.png" alt="Standard front panel — CAM 1/2, Power, COM1, COM2, Ethernet, GNSS 1/2" style="max-width:760px;width:100%;height:auto">
+  <figcaption>Standard variant front panel — connector face overview from the production datasheet.</figcaption>
+</figure>
+<h2>Connectors on the Standard variant</h2>
+<table class="dt">
+<tr><th>Port</th><th>Function</th><th>Connector type</th><th>Pins</th></tr>
+<tr><td>Power</td><td>DC inlet (VCC + GND + Shield)</td><td>M12 circular metal (5-pin family) — specific P/N <span class="tbd">TBD</span></td><td>5</td></tr>
+<tr><td>COM1</td><td>UART1 TTL + CAN + GNSS1 PPS + GPIO1–4</td><td>M12 circular metal (12-pin family) — specific P/N <span class="tbd">TBD</span></td><td>12</td></tr>
+<tr><td>COM2</td><td>PWR_SW + GNSS2 PPS/EXTINT + GPIO5–6 + RS-232 (+ RS-485 reserved)</td><td>M12 circular metal (17-pin family) — specific P/N <span class="tbd">TBD</span></td><td>17</td></tr>
+<tr><td>Ethernet</td><td>1 GbE</td><td>M12 X-coded (8-pin)</td><td>8</td></tr>
+<tr><td>GNSS 1 / GNSS 2</td><td>Antenna feed + bias</td><td>Fakra (male, 50 Ω)</td><td>—</td></tr>
+<tr><td>GMSL 1 / GMSL 2</td><td>GMSL2 camera</td><td>Fakra (Z-coded)</td><td>—</td></tr>
+</table>
+
+<figure class="connector-fig">
+  <img src="../uploads/connectors/std_pwr_m12_5pin.png" alt="Standard Power M12 5-pin A-coded" style="max-width:760px;width:100%;height:auto">
+  <figcaption>EN: Standard · Power · M12 5-pin A-coded male (board face) and female (cable face).</figcaption>
+</figure>
+<h2>Power connector (5-pin)</h2>
+<table class="dt">
+<tr><th class="num">Pin</th><th>Wire colour</th><th>Symbol</th><th>Description</th></tr>
+<tr><td class="num">1 / 2</td><td><span class="wire w-red">Red</span></td><td class="sig-power">VCC</td><td>Main power input (9–36 V, reverse-polarity protected)</td></tr>
+<tr><td class="num">3 / 4</td><td><span class="wire w-black">Black</span></td><td class="sig-gnd">GND</td><td>Power ground</td></tr>
+<tr><td class="num">5</td><td><span class="wire w-black">Black</span></td><td class="sig-gnd">SHIELD</td><td>Shield / chassis</td></tr>
+</table>
+<p><small>A fuse on the supply line between the host platform and the PBx-A1 is strongly recommended.</small></p>
+
+<figure class="connector-fig">
+  <img src="../uploads/connectors/std_com1_m12_12pin.png" alt="Standard COM1 M12 12-pin A-coded" style="max-width:760px;width:100%;height:auto">
+  <figcaption>EN: Standard · COM1 · M12 12-pin A-coded female (board) and male (cable).</figcaption>
+</figure>
+<h2>COM1 connector (12-pin)</h2>
+<table class="dt">
+<tr><th class="num">Pin</th><th>Wire colour</th><th>Symbol</th><th>Description</th></tr>
+<tr><td class="num">1</td><td><span class="wire w-brown">Brown</span></td><td class="sig-power">5V_OUT</td><td>Switchable 5 V power supply for external peripherals (≤500 mA)</td></tr>
+<tr><td class="num">2</td><td><span class="wire w-blue">Blue</span></td><td class="sig-gnd">GND</td><td>Ground</td></tr>
+<tr><td class="num">3</td><td><span class="wire w-white">White</span></td><td class="sig-can">CAN_H</td><td>CAN High</td></tr>
+<tr><td class="num">4</td><td><span class="wire w-green">Green</span></td><td class="sig-gnd">GND_CAN</td><td>CAN ground</td></tr>
+<tr><td class="num">5</td><td><span class="wire w-pink">Pink</span></td><td class="sig-uart">COM_SOUT</td><td>UART1 Tx, TTL 3.0 V</td></tr>
+<tr><td class="num">6</td><td><span class="wire w-yellow">Yellow</span></td><td class="sig-uart">COM_SIN</td><td>UART1 Rx, TTL 3.0 V</td></tr>
+<tr><td class="num">7</td><td><span class="wire w-black">Black</span></td><td class="sig-pps">GNSS1_1PPS</td><td>PPS from GNSS1 receiver</td></tr>
+<tr><td class="num">8</td><td><span class="wire w-grey">Grey</span></td><td class="sig-gpio">GPIO3</td><td>General purpose IO</td></tr>
+<tr><td class="num">9</td><td><span class="wire w-red">Red</span></td><td class="sig-gpio">GPIO2</td><td>General purpose IO</td></tr>
+<tr><td class="num">10</td><td><span class="wire w-violet">Violet</span></td><td class="sig-gpio">GPIO1</td><td>General purpose IO</td></tr>
+<tr><td class="num">11</td><td><span class="wire w-orange">Orange</span></td><td class="sig-can">CAN_L</td><td>CAN Low</td></tr>
+<tr><td class="num">12</td><td><span class="wire w-lightblue">Light Blue</span></td><td class="sig-gpio">GPIO4</td><td>General purpose IO</td></tr>
+</table>
+
+<figure class="connector-fig">
+  <img src="../uploads/connectors/std_com2_m12_17pin.png" alt="Standard COM2 M12 17-pin A-coded" style="max-width:760px;width:100%;height:auto">
+  <figcaption>EN: Standard · COM2 · M12 17-pin A-coded female (board) and male (cable).</figcaption>
+</figure>
+<h2>COM2 connector (17-pin)</h2>
+<table class="dt">
+<tr><th class="num">Pin</th><th>Wire colour</th><th>Symbol</th><th>Description</th></tr>
+<tr><td class="num">1</td><td><span class="wire w-brown">Brown</span></td><td class="sig-power">5V_OUT</td><td>Switchable 5 V power supply for external peripherals</td></tr>
+<tr><td class="num">2</td><td><span class="wire w-blue">Blue</span></td><td class="sig-gnd">GND</td><td>Ground</td></tr>
+<tr><td class="num">3</td><td><span class="wire w-white">White</span></td><td class="sig-ctrl">PWR_SW</td><td>Drive LOW to power off the board (default HIGH)</td></tr>
+<tr><td class="num">4</td><td><span class="wire w-green">Green</span></td><td class="sig-pps">GNSS2_1PPS</td><td>PPS from GNSS2 receiver</td></tr>
+<tr><td class="num">5</td><td><span class="wire w-pink">Pink</span></td><td class="sig-gnd">GND</td><td>Ground</td></tr>
+<tr><td class="num">6</td><td><span class="wire w-yellow">Yellow</span></td><td class="sig-gpio">GPIO6</td><td>General purpose IO</td></tr>
+<tr><td class="num">7</td><td><span class="wire w-black">Black</span></td><td class="sig-rsv">—</td><td>Reserved</td></tr>
+<tr><td class="num">8</td><td><span class="wire w-grey">Grey</span></td><td class="sig-rsv">—</td><td>Reserved</td></tr>
+<tr><td class="num">9</td><td><span class="wire w-red">Red</span></td><td class="sig-gnd">GND</td><td>Ground</td></tr>
+<tr><td class="num">10</td><td><span class="wire w-violet">Violet</span></td><td class="sig-uart">RS-232_SIN</td><td>UART2 RS-232 Rx</td></tr>
+<tr><td class="num">11</td><td><span class="wire w-orange">Orange</span></td><td class="sig-uart">RS-232_SOUT</td><td>UART2 RS-232 Tx</td></tr>
+<tr><td class="num">12</td><td><span class="wire w-red-white">Red/White</span></td><td class="sig-rsv">—</td><td>Reserved</td></tr>
+<tr><td class="num">13</td><td><span class="wire w-green-white">Green/White</span></td><td class="sig-pps">GNSS2_EXTINT</td><td>External interrupt to GNSS2</td></tr>
+<tr><td class="num">14</td><td><span class="wire w-black-white">Black/White</span></td><td class="sig-gpio">GPIO5</td><td>General purpose IO</td></tr>
+<tr><td class="num">15</td><td><span class="wire w-orange-white">Orange/White</span></td><td class="sig-rsv">—</td><td>Reserved</td></tr>
+<tr><td class="num">16</td><td><span class="wire w-brown-white">Brown/White</span></td><td class="sig-rsv">—</td><td>Reserved</td></tr>
+<tr><td class="num">17</td><td><span class="wire w-yellow-white">Yellow/White</span></td><td class="sig-rsv">—</td><td>Reserved</td></tr>
+</table>
+
+<figure class="connector-fig">
+  <img src="../uploads/connectors/std_eth_m12x_8pin.png" alt="Standard Ethernet M12 8-pin X-coded" style="max-width:760px;width:100%;height:auto">
+  <figcaption>EN: Standard · Ethernet · M12 8-pin X-coded female.</figcaption>
+</figure>
+<h2>Ethernet (M12 X-coded, 8-pin)</h2>
+<table class="dt">
+<tr><th class="num">Pin</th><th>Symbol</th><th>Functionality</th></tr>
+<tr><td class="num">1</td><td>MDX0_P1</td><td>D1+</td></tr>
+<tr><td class="num">2</td><td>MDX0_N1</td><td>D1−</td></tr>
+<tr><td class="num">3</td><td>MDX1_P1</td><td>D2+</td></tr>
+<tr><td class="num">4</td><td>MDX1_N1</td><td>D2−</td></tr>
+<tr><td class="num">5</td><td>MDX3_P1</td><td>D4+</td></tr>
+<tr><td class="num">6</td><td>MDX3_N1</td><td>D4−</td></tr>
+<tr><td class="num">7</td><td>MDX2_P1</td><td>D3+</td></tr>
+<tr><td class="num">8</td><td>MDX2_N1</td><td>D3−</td></tr>
+</table>
+<p><small>10/100/1000 BASE-T, IEEE 802.3, ±30 kV CDE protection, full-duplex. Pin-pair convention follows IEC 61076-2-109 (X-coded M12).</small></p>
+
+<h3>Cable: M12 X-coded male → RJ45 male (our Ethernet standard)</h3>
+<p>The PBx-A1 Standard board exposes its 1 GbE link on an <strong>M12 X-coded female</strong>. To reach a switch, PC, or host platform with a regular RJ45 port, build (or buy) a double-ended cordset with an M12 X-coded male on one end and an RJ45 male (8P8C) on the other.
+This is the wiring schema we expect customers to follow — it preserves the IEC 61076-2-109 differential pairs across to the T568B colour-coded twisted pairs on the RJ45 side.</p>
+
+<figure class="connector-fig">
+  <object type="image/svg+xml" data="../assets/connectors/std_eth_m12_to_rj45_wiring.svg" aria-label="M12 X-coded to RJ45 wiring diagram" style="width:100%;max-width:1240px"></object>
+  <figcaption>M12 X-coded (PBx-A1 side) ↔ RJ45 T568B (host side) — every wire shown, colour-coded by Pair 1/2/3/4. M12 face on the left, RJ45 contacts on the right.</figcaption>
+</figure>
+
+<details style="margin:6px 0 18px">
+  <summary style="cursor:pointer;color:var(--muted);font-size:13px">Reference: original off-the-shelf cordset wiring schema (TPE/PUR &amp; PVC sheath colour codes)</summary>
+  <figure class="connector-fig" style="margin-top:8px">
+    <img src="../uploads/connectors/std_eth_m12_to_rj45_cable.png" alt="M12 X-coded to RJ45 male cordset wiring schema (TPE/PUR and PVC variants)" style="max-width:920px;width:100%;height:auto">
+    <figcaption>Original vendor wiring schema kept for traceability. Pin mapping matches our diagram above; sheath colours differ between PUR/TPE (industrial / drag-chain) and PVC (indoor / fixed) cable variants.</figcaption>
+  </figure>
+</details>
+
+<table class="dt">
+<tr><th>Pair</th><th>M12 pin (PBx side)</th><th>PBx signal name</th><th>→</th><th>RJ45 pin (host side, T568B)</th><th>T568B wire colour</th><th>GbE pair name</th></tr>
+<tr><td>Pair 1</td><td class="num">1</td><td>MDX0_P1 (D1+)</td><td class="center">→</td><td class="num">1</td><td><span class="wire w-orange">White / Orange</span></td><td>BI_DA+ (TX+ in 10/100)</td></tr>
+<tr><td>Pair 1</td><td class="num">2</td><td>MDX0_N1 (D1−)</td><td class="center">→</td><td class="num">2</td><td><span class="wire w-orange">Orange</span></td><td>BI_DA− (TX− in 10/100)</td></tr>
+<tr><td>Pair 2</td><td class="num">3</td><td>MDX1_P1 (D2+)</td><td class="center">→</td><td class="num">3</td><td><span class="wire w-green">White / Green</span></td><td>BI_DB+ (RX+ in 10/100)</td></tr>
+<tr><td>Pair 2</td><td class="num">4</td><td>MDX1_N1 (D2−)</td><td class="center">→</td><td class="num">6</td><td><span class="wire w-green">Green</span></td><td>BI_DB− (RX− in 10/100)</td></tr>
+<tr><td>Pair 4</td><td class="num">5</td><td>MDX3_P1 (D4+)</td><td class="center">→</td><td class="num">7</td><td><span class="wire w-brown">White / Brown</span></td><td>BI_DD+</td></tr>
+<tr><td>Pair 4</td><td class="num">6</td><td>MDX3_N1 (D4−)</td><td class="center">→</td><td class="num">8</td><td><span class="wire w-brown">Brown</span></td><td>BI_DD−</td></tr>
+<tr><td>Pair 3</td><td class="num">7</td><td>MDX2_P1 (D3+)</td><td class="center">→</td><td class="num">4</td><td><span class="wire w-blue">Blue</span></td><td>BI_DC+</td></tr>
+<tr><td>Pair 3</td><td class="num">8</td><td>MDX2_N1 (D3−)</td><td class="center">→</td><td class="num">5</td><td><span class="wire w-blue">White / Blue</span></td><td>BI_DC−</td></tr>
+<tr><td>Shield</td><td class="center">Metal nut</td><td>Cable shield</td><td class="center">→</td><td class="center">Shield</td><td>—</td><td>Drain wire to RJ45 shield</td></tr>
+</table>
+
+<div class="callout">
+  <strong>Cable build guidance</strong>
+  <ul class="note-list">
+    <li><strong>Connector ends</strong>: M12 X-coded <em>male</em> (plug, IP67-rated) → RJ45 <em>male</em> (8P8C, ideally shielded with metal shroud, FTP/STP).</li>
+    <li><strong>Cable</strong>: 4-pair shielded twisted-pair, AWG 24–26, characteristic impedance 100 Ω ±15 %. CAT5e is sufficient for 1 GbE up to ~100 m; CAT6 gives EMC margin in noisy environments.</li>
+    <li><strong>Shield</strong>: 360° shield connection at both ends — the M12 metal shell at one end, the RJ45 shielded housing at the other. The shield ties the host chassis to the PBx-A1 chassis; combined with the GND_EARTH pin on the Power connector this gives a coherent ground reference.</li>
+    <li><strong>Test before shipping</strong>: every cable should pass a continuity + wire-map test, plus a 1 GbE link-up check. Mis-wiring of pairs 3/4 (M12 pins 5–8 to RJ45 pins 4,5,7,8) is the most common build defect.</li>
+    <li><strong>Off-the-shelf alternative</strong>: cordsets that follow this schema are sold by Phoenix Contact, HARTING, Binder, Amphenol, Wago, etc. — order the variant with the sheath material that matches your environment (PVC for indoor / fixed; PUR or TPE for industrial, vehicle, or drag-chain applications).</li>
+  </ul>
+</div>
+
+<h2>GNSS &amp; GMSL camera (Fakra)</h2>
+<table class="dt">
+<tr><th>Port</th><th>Symbol</th><th>Description</th></tr>
+<tr><td>GNSS 1 / GNSS 2</td><td>GNSS_RF</td><td>GNSS signal and antenna bias (5 V, ≤100 mA)</td></tr>
+<tr><td>GNSS 1 / GNSS 2</td><td>GND</td><td>Cable shield</td></tr>
+<tr><td>GMSL 1 / GMSL 2</td><td>GMSL_CAM</td><td>Camera power and signal (12 V typ, 600 mA current-limited)</td></tr>
+<tr><td>GMSL 1 / GMSL 2</td><td>GND</td><td>Cable shield</td></tr>
+</table>
+
+<h2>Recommended mating cable / harness</h2>
+<div class="callout warn">
+  <strong>Standard variant: connector part numbers not yet finalised</strong>
+  The board-side connectors are <strong>M12 circular metal</strong> (visible in the photo above), but the exact manufacturer P/N families
+  (Power / COM1 / COM2 / Ethernet) are still being locked. In the meantime, please use the wire-colour code in the tables above
+  to drive your harness build and select an M12 mating side that matches the pin count. Confirmed parts will land in the next
+  revision; drop any candidate part numbers into <code>../uploads/</code>.
+</div>
+
+<footer class="doc">
+  <span><a href="01_product_overview.html">&larr; Overview</a></span>
+  <span><a href="03_pinout_slim.html">Next: Slim Pinout &rarr;</a></span>
+</footer>
+</div>
+</body>
+</html>

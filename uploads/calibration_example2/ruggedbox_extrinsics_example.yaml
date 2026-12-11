@@ -1,0 +1,120 @@
+metadata:
+    version: 2
+    calibrated: true
+    uid: xf-a0dbd8
+    timestamp_iso: '2026-03-19T15:37:54Z'
+    timestamp_posix: 1773934674
+    # ─────────────────────────────────────────────────────────────
+    # Rugged Box build · second worked example
+    # ─────────────────────────────────────────────────────────────
+    # IMU1↔CAM1 / IMU1↔CAM2 translations have been re-locked
+    # against the rugged-box CAD (see ruggedbox_frame.png in this
+    # folder). Everything else carries over from the source PBx
+    # YAML for this SN, including:
+    #   • cam intrinsics (k / d / res)         -- carried (auto-cal output)
+    #   • dt (per camera × PBX pairing)        -- locked by Fixposition
+    #   • Euler angles (phi)                   -- carried (orientation auto-cal)
+    #   • IMU1↔VRTK (chassis offset)           -- carried (this build's VRTK)
+    #   • IMU2↔CAM1                            -- carried (board-fixed)
+    #
+    # CAM positions are CAD-locked here; auto-cal translation is TBD
+    # at the back-end. Verify with an RTK-fixed drive after upload.
+cameras:
+    CAM1:
+        id: CAM1
+        dist_model: EQUIDISTANT
+        res:
+            width: 2048
+            height: 1536
+        k:
+            - 1013.667927272387
+            - 1010.3881289787089
+            - 1023.3289890633357
+            - 773.3430903069748
+        d:
+            - -0.0383143441692701
+            - -0.0006119365072301417
+            - 0.002048298204336304
+            - -0.0008554094396593115
+    CAM2:
+        id: CAM2
+        dist_model: EQUIDISTANT
+        res:
+            width: 2048
+            height: 1536
+        k:
+            - 1015.6723775855819
+            - 1012.3937449296808
+            - 1025.4363311552702
+            - 773.3396309950494
+        d:
+            - -0.041671112675987186
+            - 0.0008032973641496897
+            - 0.009806609015416431
+            - -0.006239807016527247
+tfs:
+    IMU1__VRTK:
+        ref: IMU1
+        obj: VRTK
+        dt: 0.0
+        se3:
+            phi:
+                - 0.0
+                - 0.0
+                - 0.0
+            pos:
+                # chassis offset — carried from source YAML for SN xf-a0dbd8
+                - -0.0124
+                - 0.0438
+                - 0.0355
+    IMU1__CAM1:
+        ref: IMU1
+        obj: CAM1
+        dt: -0.0058629820000186805        # carried — locked per camera × PBX pairing
+        se3:
+            phi:                          # carried — orientation auto-cal
+                - -1.2080622641501266
+                - 1.220281165931746
+                - -1.1992640673849657
+            pos:                          # CAD-locked (rugged-box build) — IMU1 frame
+                #  FAE measured in the VRTK frame:
+                #    VRTK->CAM1 = (+128.56, +89.68, +23.5) mm
+                #  Transform to IMU1 frame (phi=0 between IMU1 and VRTK, so additive):
+                #    IMU1->CAM1 = IMU1->VRTK + VRTK->CAM1
+                #               = (-12.4, +43.8, +35.5) + (+128.56, +89.68, +23.5)
+                #               = (+116.16, +133.48, +59.00) mm
+                - 0.11616
+                - 0.13348
+                - 0.0590
+    IMU1__CAM2:
+        ref: IMU1
+        obj: CAM2
+        dt: -0.0058629820000186805        # carried — locked per camera × PBX pairing
+        se3:
+            phi:                          # carried — orientation auto-cal
+                - -1.1890776246706878
+                - 1.2307184349431612
+                - -1.1884392687843892
+            pos:                          # CAD-locked (rugged-box build) — IMU1 frame
+                #  FAE measured in the VRTK frame:
+                #    VRTK->CAM2 = (+128.56, -89.68, +23.5) mm   (CAM2 is on the -y side of VRTK)
+                #  Transform to IMU1 frame:
+                #    IMU1->CAM2 = (-12.4, +43.8, +35.5) + (+128.56, -89.68, +23.5)
+                #               = (+116.16, -45.88, +59.00) mm
+                - 0.11616
+                - -0.04588
+                - 0.0590
+    IMU2__CAM1:
+        ref: IMU2
+        obj: CAM1
+        dt: -0.0037931020709463326
+        se3:
+            phi:
+                - 1.56034906023521
+                - -0.005073639944147045
+                - 0.004558216647756315
+            pos:
+                # board-fixed IMU2->CAM1 cascade, untouched
+                - -0.07263193245895345
+                - -0.07550277089685634
+                - -0.020740569818608265

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" width="1200" height="280" font-family="-apple-system,Segoe UI,Roboto,PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif">
+<style>
+.frame{fill:none;stroke:#dde2ea;stroke-width:1}
+.bg{fill:#fafbfd}
+.title{font-size:14px;font-weight:700;fill:#1f2532}
+.sub{font-size:11px;fill:#5b6577}
+.lbl{font-size:11px;font-weight:700;fill:#1f2532}
+.lbl-sub{font-size:10px;fill:#5b6577}
+.lbl-axis-x{font-size:11px;font-weight:700;fill:#d32f2f}
+.lbl-axis-y{font-size:11px;font-weight:700;fill:#0d8a5d}
+.lbl-axis-z{font-size:11px;font-weight:700;fill:#1c5fbf}
+.stage{fill:#ffffff;stroke:#dde2ea;stroke-width:1;rx:10}
+.stage-num{fill:#1c5fbf;rx:50%}
+.stage-num-text{font-size:14px;font-weight:800;fill:#fff;text-anchor:middle;dominant-baseline:central}
+.stage-title{font-size:12px;font-weight:700;fill:#1f2532}
+.stage-sub{font-size:9.5px;fill:#5b6577}
+.flow-arrow{stroke:#384256;stroke-width:3;fill:none}
+.tree-line{stroke:#9aa3b3;stroke-width:1.5;fill:none}
+.tree-node{fill:#fff;stroke:#1c5fbf;stroke-width:1.5;rx:8}
+.tree-node-root{fill:#1c5fbf;stroke:#0a2a5e;stroke-width:1.5;rx:8}
+.tree-node-cand{fill:#fff;stroke:#9aa3b3;stroke-width:1.5;stroke-dasharray:4 3;rx:8}
+.tree-text{font-size:12px;font-weight:700;fill:#1f2532;text-anchor:middle;dominant-baseline:central}
+.tree-text-w{fill:#fff}
+.tree-edge-label{font-size:9px;fill:#5b6577}
+</style>
+
+<rect class="frame bg" x="0.5" y="0.5" width="1199" height="279" rx="10"/>
+<text class="title" x="20" y="28">Nominal → Actual：把 vehicle 坐标系下的量绕 IMU_X 转 4.87° 后填进 YAML</text>
+<rect class="stage" x="60" y="60" width="320" height="200"/>
+<text class="stage-title" x="220" y="84" text-anchor="middle">Nominal (vehicle frame)</text>
+<line x1="220" y1="170" x2="310" y2="170" stroke="#0d8a5d" stroke-width="2" marker-end="url(#arr3)"/>
+<text class="lbl-axis-y" x="320" y="174">+Y_v (车前)</text>
+<line x1="220" y1="170" x2="220" y2="120" stroke="#1c5fbf" stroke-width="2" marker-end="url(#arr3)"/>
+<text class="lbl-axis-z" x="190" y="112">+Z_v</text>
+<circle cx="305" cy="200" r="5" fill="#d32f2f"/>
+<line x1="220" y1="170" x2="305" y2="200" stroke="#d32f2f" stroke-width="1.5" stroke-dasharray="3 2"/>
+<text class="lbl" x="317" y="194" fill="#d32f2f">前轮 (示例)</text>
+<text class="lbl-sub" x="317" y="208">y = +839 mm</text>
+<text class="lbl-sub" x="317" y="222">z = −164 mm</text>
+<defs><marker id="arr3" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#384256"/></marker></defs>
+<path class="flow-arrow" d="M 410 170 L 480 170" marker-end="url(#arr3)"/>
+<text class="lbl" x="445" y="156" text-anchor="middle">Rx(+4.87°)</text>
+<rect class="stage" x="495" y="100" width="280" height="120"/>
+<text class="stage-title" x="635" y="124" text-anchor="middle">公式（绕 IMU_X 转）</text>
+<text font-family="ui-monospace,Menlo,Consolas" font-size="11" x="510" y="148" fill="#1f2532">x' = x</text>
+<text font-family="ui-monospace,Menlo,Consolas" font-size="11" x="510" y="166" fill="#1f2532">y' =  c·y + s·z</text>
+<text font-family="ui-monospace,Menlo,Consolas" font-size="11" x="510" y="184" fill="#1f2532">z' = -s·y + c·z</text>
+<text font-size="10" x="510" y="206" fill="#5b6577">c = cos(4.87°) ≈ 0.9964 · s ≈ 0.0849</text>
+<rect class="stage" x="800" y="60" width="340" height="200"/>
+<text class="stage-title" x="970" y="84" text-anchor="middle">Actual (IMU body, 写进 YAML)</text>
+<line x1="950" y1="170" x2="1040" y2="170" stroke="#0d8a5d" stroke-width="2" marker-end="url(#arr3)"/>
+<text class="lbl-axis-y" x="1050" y="174">+IMU_Y</text>
+<line x1="950" y1="170" x2="950" y2="120" stroke="#1c5fbf" stroke-width="2" marker-end="url(#arr3)"/>
+<text class="lbl-axis-z" x="920" y="112">+IMU_Z</text>
+<circle cx="1032" cy="225" r="5" fill="#d32f2f"/>
+<line x1="950" y1="170" x2="1032" y2="225" stroke="#d32f2f" stroke-width="1.5" stroke-dasharray="3 2"/>
+<text class="lbl" x="1044" y="219" fill="#d32f2f">同一前轮</text>
+<text class="lbl-sub" x="1044" y="233">y' = +822 mm</text>
+<text class="lbl-sub" x="1044" y="247">z' = −235 mm</text>
+<text class="lbl-sub" x="970" y="245" text-anchor="middle" fill="#b76800">Z 多负 71 mm — 板前倾抬头的几何效果</text>
+</svg>

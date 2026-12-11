@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" font-family="-apple-system,Segoe UI,Roboto,sans-serif">
+<title>Slim Power 3-pin</title>
+<style>
+.housing{fill:#1f2532;stroke:#0a0d14;stroke-width:1.5}
+.pin-num{font-size:11px;font-weight:700;fill:#1f2532;text-anchor:middle;dominant-baseline:central}
+.lead{stroke:#9aa3b3;stroke-width:0.8;fill:none}
+.sig{font-size:11.5px;font-weight:700;dominant-baseline:central}
+.sig-fn{font-size:9.5px;fill:#5b6577;dominant-baseline:central}
+.title{font-size:14px;font-weight:700;fill:#1f2532}
+.subtitle{font-size:10.5px;fill:#5b6577}
+.legend{font-size:9.5px;fill:#5b6577}
+.frame{fill:none;stroke:#dde2ea;stroke-width:1}
+.notch{fill:#0a0d14}
+.pin-pad{fill:#caa75a;stroke:#7a5a20;stroke-width:0.8}
+.pill{stroke-width:0.8}
+</style>
+
+<rect class="frame" x="0.5" y="0.5" width="759" height="259" rx="8"/>
+<text class="title" x="20" y="26">Slim · Power · 3-pin Molex Micro-Fit 3.0 (single row)</text>
+<text class="subtitle" x="20" y="44">Board-side header P/N 43650-0300 · view from cable mating face</text>
+<rect class="housing" x="131" y="110" width="138" height="60" rx="8"/>
+<circle class="pin-pad" cx="164" cy="140" r="11"/>
+<text class="pin-num" x="164" y="140">1</text>
+<path class="lead" d="M 175 140 Q 214 140 375 90"/>
+<rect class="pill" x="380" y="79" width="180" height="22" rx="11" fill="#d32f2f" stroke="#d32f2f"/><text class="sig" x="390" y="90" text-anchor="start" fill="#ffffff">1. DC_IN</text><text class="sig-fn" x="380" y="108" text-anchor="start">9–36 V DC input</text>
+<circle class="pin-pad" cx="200" cy="140" r="11"/>
+<text class="pin-num" x="200" y="140">2</text>
+<path class="lead" d="M 211 140 Q 250 140 375 130"/>
+<rect class="pill" x="380" y="119" width="180" height="22" rx="11" fill="#222222" stroke="#222222"/><text class="sig" x="390" y="130" text-anchor="start" fill="#ffffff">2. GND</text><text class="sig-fn" x="380" y="148" text-anchor="start">Power ground</text>
+<circle class="pin-pad" cx="236" cy="140" r="11"/>
+<text class="pin-num" x="236" y="140">3</text>
+<path class="lead" d="M 247 140 Q 286 140 375 170"/>
+<rect class="pill" x="380" y="159" width="180" height="22" rx="11" fill="#222222" stroke="#222222"/><text class="sig" x="390" y="170" text-anchor="start" fill="#ffffff">3. GND_EARTH</text><text class="sig-fn" x="380" y="188" text-anchor="start">Chassis / PE</text>
+<text class="legend" x="20" y="246">Background fill = wire colour. Strip / crimp accordingly.</text>
+</svg>

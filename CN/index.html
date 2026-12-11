@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>PBx-A1 Reference Design — 前期客户包（中文）</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc">
+  <div class="crumbs"><a href="../README.html">Reference Design 包</a> &rsaquo; 中文</div>
+  <h1>PBx-A1 定位盒 — Reference Design</h1>
+  <div class="sub">前期客户交付包 · 面向 <strong>Standard</strong> 与 <strong>Slim</strong> 两种 OEM 板的 Pinout、接口标准化与集成指南</div>
+  <div class="meta">
+    <span>版本：v0.1（draft）</span>
+    <span>日期：2026-05-27</span>
+    <span>状态：<span class="tbd">DRAFT — 标 TBD 的字段待补</span></span>
+    <span>面向对象：集成客户</span>
+  </div>
+</header>
+
+<p>本包用来交付给做集成的客户，让他们在拿到 <strong>PBx-A1</strong> 定位盒之后，能直接对照接线、做线束、做主机集成。
+两种 OEM 板共存：</p>
+
+<div class="compare">
+  <div>
+    <h4><span class="pill std">Standard</span></h4>
+    <p>原始 PBx-A1 载板。COM2 为 17-pin 较大封装，RS-232 + 预留 RS-485 位脚，
+       M12 X-coded 以太网，5-pin 电源入口。Pinout 与生产 datasheet 一致。</p>
+  </div>
+  <div>
+    <h4><span class="pill slim">Slim</span></h4>
+    <p>缩小尺寸的 OEM 板。信号命名显式标注 3.3V 电平。COM2 缩到 16-pin，
+       并把 RS-485 与 WAKE-UP 引出；以太网换成 RJ45；电源是 3-pin Molex Micro-Fit。</p>
+  </div>
+</div>
+
+<h2>目录</h2>
+<div class="cards">
+  <a class="card" href="01_product_overview.html"><div class="badge">01</div>
+    <h3>产品概览</h3><div class="desc">PBx-A1 是什么、传感器融合、关键规格、典型使用场景。</div></a>
+  <a class="card" href="02_pinout_standard.html"><div class="badge">02 · STD</div>
+    <h3>Standard 引脚定义</h3><div class="desc">COM1（12-pin）、COM2（17-pin）、Power（5-pin）、Ethernet（M12 X-coded）、GNSS 与 GMSL。</div></a>
+  <a class="card" href="03_pinout_slim.html"><div class="badge">03 · SLIM</div>
+    <h3>Slim 引脚定义</h3><div class="desc">COM1（12-pin Micro-Fit）、COM2（16-pin Micro-Fit）、Power（3-pin Micro-Fit）、RJ45。</div></a>
+  <a class="card" href="04_wiring_example_S100.html"><div class="badge">04</div>
+    <h3>接线示例：Slim &harr; S100 RDK</h3><div class="desc">用典型主机（S100 RDK + MCU 扩展板）展示接线参考。</div></a>
+  <a class="card" href="05_variant_comparison.html"><div class="badge">05</div>
+    <h3>两种板子差异总结</h3><div class="desc">Standard 与 Slim 的差异点对照。</div></a>
+  <a class="card" href="06_workflow_steps.html"><div class="badge">06</div>
+    <h3>集成步骤（Step 流程）</h3><div class="desc">从选型到 bring-up 验证，推荐客户走的标准化步骤。</div></a>
+  <a class="card" href="07_calibration.html"><div class="badge">07</div>
+    <h3>标定</h3><div class="desc">四类外参 · CAD + Fixposition 自标定工作流 · 真实生产 YAML / URDF / CAD 实战示例 · 客户自查清单 · 一键打包 ZIP。</div></a>
+</div>
+
+<h2>使用顺序建议</h2>
+<ol>
+  <li>先看 <a href="05_variant_comparison.html">05 — 差异总结</a> 选定 variant。</li>
+  <li>对照所选 variant 的 pinout 页（02 或 03），按推荐对插连接器画线束图。</li>
+  <li>用 04 作为接线示例，再按 06 的 step 流程完成 bring-up。</li>
+  <li>把你这边的图纸、机械图、照片放到 <code>../uploads/</code>，下一版会合进来。</li>
+</ol>
+
+<div class="callout">
+  <strong>关于 TBD</strong>
+  本版有意标 <span class="tbd">TBD</span> 的字段，通常是 Standard 的对插连接器型号、Slim 的机械图、以及 Slim 部分最终电气参数。等硬件与工装锁定后会逐项补齐。
+</div>
+
+<footer class="doc">
+  <span>PBx-A1 Reference Design · 中文 · Draft v0.1</span>
+  <span><a href="../EN/index.html">English version &rarr;</a></span>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>版本更换 note · v6.2 · Slim COM1 / COM2 管脚定义更正</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc">
+  <div class="crumbs">PBx-A1 Reference Design Package v6.2 &rsaquo; 版本更换 note</div>
+  <h1>Slim · COM1 / COM2 管脚定义更正 <span class="pill slim" style="vertical-align:middle">v6.2</span></h1>
+  <div class="sub">在 v6.1 基础上，依据 J4（COM1，0430451200）与 J1（COM2，0430451600）外围电路图更正 03 页管脚定义。管脚号、线色、行序均未改动，只更正信号定义文字。</div>
+  <div class="meta">
+    <span>版本：v6.2（基线 v6.1）</span>
+    <span>日期：2026-12-04</span>
+    <span>状态：<span class="tbd">待复核</span></span>
+  </div>
+</header>
+
+<div class="callout">
+  <strong>本目录是什么</strong>
+  本目录是 <em>PBx-A1_Reference_Design_v6.1_general</em> 的完整副本，作为 <strong>v6.2</strong> 版本使用：只更正了 3 个文件（见下表），其余 86 个文件与 v6.1 逐字节一致（样式、图片、STEP 文件、其它页面均未动），版式与原件完全一样，可直接双击打开预览。
+  如果只想在旧 v6.1 上打补丁，把这 3 个文件按相同的相对路径覆盖过去即可。
+</div>
+
+<h2>一、本版改动的文件</h2>
+<table class="dt" style="table-layout:fixed">
+<colgroup><col style="width:32%"><col style="width:24%"><col style="width:44%"></colgroup>
+<tr><th>文件</th><th>改了什么</th><th>说明</th></tr>
+<tr><td style="word-break:break-all"><code>EN/03_pinout_slim.html</code></td><td>COM1 表格 6 行 + COM2 类型 1 行</td><td>英文版 03 页；管脚号、线色、行序未动</td></tr>
+<tr><td style="word-break:break-all"><code>CN/03_pinout_slim.html</code></td><td>同上（中文版）</td><td>中文版 03 页；管脚号、线色、行序未动</td></tr>
+<tr><td style="word-break:break-all"><code>assets/connectors/slim_com1_12pin.svg</code></td><td>COM1 示意图 6 个标签</td><td>图形、颜色、脚号位置未动；不换则表格正确、示意图仍显示旧定义</td></tr>
+</table>
+<p style="font-size:13.5px;color:var(--muted)">除此之外的文件均为 v6.1 原文件的字节级副本。</p>
+
+<h2>二、COM1 更正明细（12-pin，J4 / 0430451200）</h2>
+<p style="color:var(--muted);font-size:14px;margin:6px 0 10px">原文档 6 个脚的信号分配与电路图不符，已按图更正；线色随管脚号保持不变。</p>
+<table class="dt">
+<tr><th class="num">Pin</th><th>线色</th><th>原定义（错误）</th><th>更正后（正确）</th><th>功能 / 类型</th></tr>
+<tr><td class="num">3</td><td><span class="wire w-white">白</span></td><td class="sig-can">CAN_H</td><td class="sig-pps">GNSS1_1PPS_3V3</td><td>GNSS1（LG290P）PPS / PPS</td></tr>
+<tr><td class="num">4</td><td><span class="wire w-green">绿</span></td><td class="sig-gnd">GND_CAN</td><td class="sig-uart">COM_SOUT1</td><td>UART1 Tx（TTL 3.0 V）/ UART</td></tr>
+<tr><td class="num">5</td><td><span class="wire w-pink">粉</span></td><td class="sig-uart">COM_SOUT1</td><td class="sig-uart">COM_SIN1</td><td>UART1 Rx（TTL 3.0 V）/ UART</td></tr>
+<tr><td class="num">6</td><td><span class="wire w-yellow">黄</span></td><td class="sig-uart">COM_SIN1</td><td class="sig-gnd">GND_CAN</td><td>CAN 地 / 电源</td></tr>
+<tr><td class="num">7</td><td><span class="wire w-black">黑</span></td><td class="sig-pps">GNSS1_1PPS_3V3</td><td class="sig-gpio">TP1_GPIO4</td><td>通用 IO / GPIO</td></tr>
+<tr><td class="num">12</td><td><span class="wire w-lightblue">淡蓝</span></td><td class="sig-gpio">TP1_GPIO4</td><td class="sig-can">CAN_H</td><td>CAN High / CAN</td></tr>
+</table>
+<p style="font-size:13.5px;color:var(--muted)">未改动的脚：1 VCC5S_EXT、2 GND、8 TP1_GPIO3、9 TP1_GPIO2、10 TP1_GPIO1、11 CAN_L。</p>
+
+<h2>三、更正后 COM1 完整定义</h2>
+<table class="dt">
+<tr><th class="num">Pin</th><th>线色</th><th>符号</th><th>功能</th><th>信号类型</th></tr>
+<tr><td class="num">1</td><td><span class="wire w-brown">棕</span></td><td class="sig-power">VCC5S_EXT</td><td>给外设的可切换 5 V 输出（不要接主机 VCC）</td><td>电源</td></tr>
+<tr><td class="num">2</td><td><span class="wire w-blue">蓝</span></td><td>GND</td><td>地</td><td>电源</td></tr>
+<tr><td class="num">3</td><td><span class="wire w-white">白</span></td><td class="sig-pps">GNSS1_1PPS_3V3</td><td>GNSS1（LG290P）PPS</td><td>PPS</td></tr>
+<tr><td class="num">4</td><td><span class="wire w-green">绿</span></td><td class="sig-uart">COM_SOUT1</td><td>UART1 Tx（TTL 3.0 V）</td><td>UART</td></tr>
+<tr><td class="num">5</td><td><span class="wire w-pink">粉</span></td><td class="sig-uart">COM_SIN1</td><td>UART1 Rx（TTL 3.0 V）</td><td>UART</td></tr>
+<tr><td class="num">6</td><td><span class="wire w-yellow">黄</span></td><td class="sig-gnd">GND_CAN</td><td>CAN 地</td><td>电源</td></tr>
+<tr><td class="num">7</td><td><span class="wire w-black">黑</span></td><td class="sig-gpio">TP1_GPIO4</td><td>通用 IO</td><td>GPIO</td></tr>
+<tr><td class="num">8</td><td><span class="wire w-grey">灰</span></td><td class="sig-gpio">TP1_GPIO3</td><td>通用 IO</td><td>GPIO</td></tr>
+<tr><td class="num">9</td><td><span class="wire w-red">红</span></td><td class="sig-gpio">TP1_GPIO2</td><td>通用 IO</td><td>GPIO</td></tr>
+<tr><td class="num">10</td><td><span class="wire w-violet">紫</span></td><td class="sig-gpio">TP1_GPIO1</td><td>通用 IO</td><td>GPIO</td></tr>
+<tr><td class="num">11</td><td><span class="wire w-orange">橙</span></td><td class="sig-can">CAN_L</td><td>CAN Low</td><td>CAN</td></tr>
+<tr><td class="num">12</td><td><span class="wire w-lightblue">淡蓝</span></td><td class="sig-can">CAN_H</td><td>CAN High</td><td>CAN</td></tr>
+</table>
+
+<h2>四、COM2 核对结果（16-pin，J1 / 0430451600）</h2>
+<p style="color:var(--muted);font-size:14px;margin:6px 0 10px">逐脚对照电路图：1~16 脚定义全部一致，只有 pin 13 的「信号类型」标错（EXTINT 是中断输入，不是 PPS），已改为 GPIO。</p>
+<table class="dt">
+<tr><th class="num">Pin</th><th>线色</th><th>符号 / 功能</th><th>核对结果</th></tr>
+<tr><td class="num">1</td><td><span class="wire w-brown">棕</span></td><td class="sig-power">VCC5S_EXT · 可切换 5 V 输出</td><td>一致 ✓</td></tr>
+<tr><td class="num">2</td><td><span class="wire w-blue">蓝</span></td><td>GND · 地</td><td>一致 ✓</td></tr>
+<tr><td class="num">3</td><td><span class="wire w-white">白</span></td><td class="sig-ctrl">PWR_OFF_SW · 拉低关机</td><td>一致 ✓</td></tr>
+<tr><td class="num">4</td><td><span class="wire w-green">绿</span></td><td class="sig-pps">GNSS2_1PPS_3V3 · GNSS2 PPS</td><td>一致 ✓</td></tr>
+<tr><td class="num">5</td><td><span class="wire w-pink">粉</span></td><td>GND · 地</td><td>一致 ✓</td></tr>
+<tr><td class="num">6</td><td><span class="wire w-yellow">黄</span></td><td class="sig-gpio">GPIO6 · 通用 IO</td><td>一致 ✓</td></tr>
+<tr><td class="num">7</td><td><span class="wire w-black">黑</span></td><td class="sig-rsv">未接（电路图打叉）</td><td>一致 ✓</td></tr>
+<tr><td class="num">8</td><td><span class="wire w-grey">灰</span></td><td class="sig-uart">RS-485_B · RS-485 V−</td><td>一致 ✓</td></tr>
+<tr><td class="num">9</td><td><span class="wire w-red">红</span></td><td>GND · 地</td><td>一致 ✓</td></tr>
+<tr><td class="num">10</td><td><span class="wire w-violet">紫</span></td><td class="sig-uart">RS-232_SIN · 串口 Rx</td><td>一致 ✓</td></tr>
+<tr><td class="num">11</td><td><span class="wire w-orange">橙</span></td><td class="sig-uart">RS-232_SOUT · 串口 Tx</td><td>一致 ✓</td></tr>
+<tr><td class="num">12</td><td><span class="wire w-red-white">红/白</span></td><td class="sig-ctrl">WAKE-UP · 上升沿唤醒</td><td>一致 ✓</td></tr>
+<tr><td class="num">13</td><td><span class="wire w-green-white">绿/白</span></td><td class="sig-gpio">GNSS2_EXTINT_3V3 · GNSS2 中断输入</td><td>类型 PPS → GPIO（已改）</td></tr>
+<tr><td class="num">14</td><td><span class="wire w-black-white">黑/白</span></td><td class="sig-gpio">GPIO5 · 通用 IO</td><td>一致 ✓</td></tr>
+<tr><td class="num">15</td><td><span class="wire w-orange-white">橙/白</span></td><td class="sig-rsv">未接（电路图打叉）</td><td>一致 ✓</td></tr>
+<tr><td class="num">16</td><td><span class="wire w-brown-white">棕/白</span></td><td class="sig-uart">RS-485_A · RS-485 V+</td><td>一致 ✓</td></tr>
+</table>
+
+<h2>五、示意图与其它说明</h2>
+<div class="callout warn">
+  <strong>COM1 示意图</strong>
+  03 页 COM1 表格上方那张「Slim · COM1 · 12-pin」示意图引用的是 <code>assets/connectors/slim_com1_12pin.svg</code>，旧定义写死在 SVG 内部。只替换两个 HTML 时表格已正确，但示意图仍显示旧定义 —— 所以本目录的 SVG 已同步更正（图形、颜色、管脚序号不变，仅换标签），建议一起替换。COM2 的示意图 <code>slim_com2_16pin.svg</code> 与电路图一致，无需替换。
+</div>
+<div class="callout warn">
+  <strong>另一处仍使用旧映射的页面（本次未改）</strong>
+  EN / CN 的 <code>04_wiring_example_S100.html</code> 第 1 张表（PBx 12-pin → S100）沿用旧映射：pin3 CAN_H、pin4 GND_CAN、pin5 COM_SOUT1、pin6 COM_SIN1、pin7 GNSS1_1PPS、pin12 TP1_GPIO4。按电路图更正后，这一页与 03 页不一致；按你的要求本次只改 03 页，需要同步更正 04 页请告知。
+</div>
+
+<h2>六、预览</h2>
+<table class="dt">
+<tr><th>页面</th><th>说明</th></tr>
+<tr><td><a href="EN/03_pinout_slim.html">EN · 03 Slim Pinout</a></td><td>英文版，COM1 / COM2 表格与示意图已更正</td></tr>
+<tr><td><a href="CN/03_pinout_slim.html">CN · 03 Slim 引脚定义</a></td><td>中文版，COM1 / COM2 表格与示意图已更正</td></tr>
+<tr><td><a href="README.html">原站点首页</a></td><td>整站点副本，可核对其它页面未受影响</td></tr>
+</table>
+
+<footer class="doc">
+  <span>PBx-A1 Reference Design Package v6.2 · 版本更换 note · 2026-12-04</span>
+  <span><a href="EN/03_pinout_slim.html">打开 EN 03 页 &rarr;</a> · <a href="CN/03_pinout_slim.html">打开 CN 03 页 &rarr;</a></span>
+</footer>
+</div>
+</body>
+</html>

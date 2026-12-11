@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>03 · Slim 引脚定义 — PBx-A1 Reference Design（中文）</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc">
+  <div class="crumbs"><a href="index.html">中文首页</a> &rsaquo; 03 · Slim 引脚定义</div>
+  <h1>Slim 版本 — 引脚定义 <span class="pill slim" style="vertical-align:middle">Slim</span></h1>
+  <div class="sub">缩小尺寸 OEM 板。板端使用 Molex Micro-Fit 3.0 直角排针，以太网为 RJ45，电源为 3-pin。</div>
+</header>
+
+<nav class="navstrip">
+  <a href="index.html">首页</a>
+  <a href="01_product_overview.html">01 概览</a>
+  <a href="02_pinout_standard.html">02 Standard</a>
+  <a class="current" href="03_pinout_slim.html">03 Slim</a>
+  <a href="04_wiring_example_S100.html">04 接线示例</a>
+  <a href="05_variant_comparison.html">05 差异总结</a>
+  <a href="06_workflow_steps.html">06 步骤</a>
+  <a href="07_calibration.html">07 标定</a>
+</nav>
+
+<figure style="margin:8px 0 18px;text-align:center">
+  <img src="../uploads/PBx-A1_PCB_Slim.jpg" alt="PBx-A1 Slim PCB — 板沿 Molex Micro-Fit 与 RJ45" style="max-width:100%;border:1px solid var(--line);border-radius:8px">
+  <figcaption style="font-size:12px;color:var(--muted);margin-top:6px">PBx-A1 Slim 板 — 板沿黑色 Molex Micro-Fit 3.0 直角排针（Power 3-pin · COM1 12-pin · COM2 16-pin）及右侧 RJ45。</figcaption>
+</figure>
+
+<h2>Slim 板上的连接器一览</h2>
+<table class="dt">
+<tr><th>端口</th><th>功能</th><th>板端连接器</th><th>引脚数</th></tr>
+<tr><td>电源</td><td>DC 入口（DC_IN + GND + Earth）</td><td>Molex Micro-Fit 3.0，3.00 mm 间距，单排，直角，带卡扣 — <a href="https://www.molex.com/en-us/products/part-detail/436500300">P/N 43650-0300</a></td><td>3</td></tr>
+<tr><td>COM1</td><td>UART1 TTL + CAN + GNSS1 PPS + GPIO1–4</td><td>Molex Micro-Fit 3.0，双排直角 — <a href="https://www.molex.com/en-us/products/part-detail/430451200">P/N 43045-1200</a></td><td>12</td></tr>
+<tr><td>COM2</td><td>PWR_OFF_SW + GNSS2 PPS/EXTINT + GPIO5–6 + RS-232 + RS-485 + WAKE-UP</td><td>Molex Micro-Fit 3.0，双排直角 — <a href="https://www.molex.com/en-us/products/part-detail/430451600">P/N 43045-1600</a></td><td>16</td></tr>
+<tr><td>以太网</td><td>1 GbE</td><td>RJ45（建议屏蔽型）</td><td>8</td></tr>
+<tr><td>GNSS 1 / GNSS 2</td><td>天线馈线 + 偏置</td><td>Fakra（公头，50 Ω）</td><td>—</td></tr>
+<tr><td>GMSL 1 / GMSL 2</td><td>GMSL2 相机</td><td>Fakra（Z-coded）</td><td>—</td></tr>
+</table>
+
+<figure class="connector-fig">
+  <img src="../uploads/connectors/slim_pin_definition.png" alt="PBx-A1 Slim 板端连接器（对插面）— Power 3-pin、COM1 12-pin、COM2 16-pin Micro-Fit 排针及 RJ45 网口，品红数字为引脚编号，左侧品红箭头指向 pin-1 基准板边" style="max-width:1000px;width:100%;height:auto">
+  <figcaption>PBx-A1 Slim 板端连接器（对插面）— Power 3-pin、COM1 12-pin、COM2 16-pin Micro-Fit 排针及右侧 RJ45 网口。品红数字为引脚编号，左侧品红箭头指向作为 pin-1 基准的板边。</figcaption>
+</figure>
+
+<figure class="connector-fig">
+  <object type="image/svg+xml" data="../assets/connectors/slim_pwr_3pin.svg" aria-label="Slim Power 3-pin" style="width:100%;max-width:1000px"></object>
+  <figcaption>CN: Slim · 电源 3-pin Molex Micro-Fit（P/N 43650-0300）— 对插面视图。</figcaption>
+</figure>
+<h2>电源连接器（3-pin Micro-Fit）</h2>
+<table class="dt">
+<tr><th class="num">Pin</th><th>符号</th><th>功能</th><th>备注</th></tr>
+<tr><td class="num">1</td><td class="sig-power">DC_IN</td><td>DC 电源输入</td><td>9–36 V，典型 ~10 W。建议 1.5 A @ 10 V 电源（50% 余量）</td></tr>
+<tr><td class="num">2</td><td class="sig-gnd">GND</td><td>电源地</td><td>与 COM1/COM2 共地</td></tr>
+<tr><td class="num">3</td><td class="sig-gnd">GND_EARTH</td><td>机壳 / 保护地</td><td>接到主机平台的机壳 / PE</td></tr>
+</table>
+
+<figure class="connector-fig">
+  <object type="image/svg+xml" data="../assets/connectors/slim_com1_12pin.svg" aria-label="Slim COM1 12-pin" style="width:100%;max-width:1000px"></object>
+  <figcaption>CN: Slim · COM1 12-pin Molex Micro-Fit 双排（P/N 43045-1200）。</figcaption>
+</figure>
+<h2>COM1 连接器（12-pin Micro-Fit，双排）</h2>
+<table class="dt">
+<tr><th class="num">Pin</th><th>线色</th><th>符号</th><th>功能</th><th>信号类型</th></tr>
+<tr><td class="num">1</td><td><span class="wire w-brown">棕</span></td><td class="sig-power">VCC5S_EXT</td><td>给外设的可切换 5 V</td><td>电源</td></tr>
+<tr><td class="num">2</td><td><span class="wire w-blue">蓝</span></td><td class="sig-gnd">GND</td><td>地</td><td>电源</td></tr>
+<tr><td class="num">3</td><td><span class="wire w-white">白</span></td><td class="sig-pps">GNSS1_1PPS_3V3</td><td>GNSS1（LG290P）PPS</td><td>PPS</td></tr>
+<tr><td class="num">4</td><td><span class="wire w-green">绿</span></td><td class="sig-uart">COM_SOUT1</td><td>UART1 Tx（TTL 3.0 V）</td><td>UART</td></tr>
+<tr><td class="num">5</td><td><span class="wire w-pink">粉</span></td><td class="sig-uart">COM_SIN1</td><td>UART1 Rx（TTL 3.0 V）</td><td>UART</td></tr>
+<tr><td class="num">6</td><td><span class="wire w-yellow">黄</span></td><td class="sig-gnd">GND_CAN</td><td>CAN 地</td><td>电源</td></tr>
+<tr><td class="num">7</td><td><span class="wire w-black">黑</span></td><td class="sig-gpio">TP1_GPIO4</td><td>通用 IO</td><td>GPIO</td></tr>
+<tr><td class="num">8</td><td><span class="wire w-grey">灰</span></td><td class="sig-gpio">TP1_GPIO3</td><td>通用 IO</td><td>GPIO</td></tr>
+<tr><td class="num">9</td><td><span class="wire w-red">红</span></td><td class="sig-gpio">TP1_GPIO2</td><td>通用 IO</td><td>GPIO</td></tr>
+<tr><td class="num">10</td><td><span class="wire w-violet">紫</span></td><td class="sig-gpio">TP1_GPIO1</td><td>通用 IO</td><td>GPIO</td></tr>
+<tr><td class="num">11</td><td><span class="wire w-orange">橙</span></td><td class="sig-can">CAN_L</td><td>CAN Low</td><td>CAN</td></tr>
+<tr><td class="num">12</td><td><span class="wire w-lightblue">淡蓝</span></td><td class="sig-can">CAN_H</td><td>CAN High</td><td>CAN</td></tr>
+</table>
+
+<figure class="connector-fig">
+  <object type="image/svg+xml" data="../assets/connectors/slim_com2_16pin.svg" aria-label="Slim COM2 16-pin" style="width:100%;max-width:1000px"></object>
+  <figcaption>CN: Slim · COM2 16-pin Molex Micro-Fit 双排（P/N 43045-1600）。</figcaption>
+</figure>
+<h2>COM2 连接器（16-pin Micro-Fit，双排）</h2>
+<table class="dt">
+<tr><th class="num">Pin</th><th>线色</th><th>符号</th><th>功能</th><th>信号类型</th></tr>
+<tr><td class="num">1</td><td><span class="wire w-brown">棕</span></td><td class="sig-power">VCC5S_EXT</td><td>给外设的可切换 5 V</td><td>电源</td></tr>
+<tr><td class="num">2</td><td><span class="wire w-blue">蓝</span></td><td class="sig-gnd">GND</td><td>地</td><td>电源</td></tr>
+<tr><td class="num">3</td><td><span class="wire w-white">白</span></td><td class="sig-ctrl">PWR_OFF_SW</td><td>拉低关机</td><td>控制</td></tr>
+<tr><td class="num">4</td><td><span class="wire w-green">绿</span></td><td class="sig-pps">GNSS2_1PPS_3V3</td><td>GNSS2（ZED-X20P）PPS</td><td>PPS</td></tr>
+<tr><td class="num">5</td><td><span class="wire w-pink">粉</span></td><td class="sig-gnd">GND</td><td>地</td><td>电源</td></tr>
+<tr><td class="num">6</td><td><span class="wire w-yellow">黄</span></td><td class="sig-gpio">GPIO6</td><td>通用 IO</td><td>GPIO</td></tr>
+<tr><td class="num">7</td><td><span class="wire w-black">黑</span></td><td class="sig-rsv">—</td><td>预留</td><td>N/C</td></tr>
+<tr><td class="num">8</td><td><span class="wire w-grey">灰</span></td><td class="sig-uart">RS-485_B</td><td>RS-485 V−</td><td>RS-485</td></tr>
+<tr><td class="num">9</td><td><span class="wire w-red">红</span></td><td class="sig-gnd">GND</td><td>地</td><td>电源</td></tr>
+<tr><td class="num">10</td><td><span class="wire w-violet">紫</span></td><td class="sig-uart">RS-232_SIN</td><td>UART2 RS-232 Rx</td><td>RS-232</td></tr>
+<tr><td class="num">11</td><td><span class="wire w-orange">橙</span></td><td class="sig-uart">RS-232_SOUT</td><td>UART2 RS-232 Tx</td><td>RS-232</td></tr>
+<tr><td class="num">12</td><td><span class="wire w-red-white">红/白</span></td><td class="sig-ctrl">WAKE-UP</td><td>从挂起唤醒（上升沿脉冲）</td><td>控制</td></tr>
+<tr><td class="num">13</td><td><span class="wire w-green-white">绿/白</span></td><td class="sig-gpio">GNSS2_EXTINT_3V3</td><td>给 GNSS2 的外部中断</td><td>GPIO</td></tr>
+<tr><td class="num">14</td><td><span class="wire w-black-white">黑/白</span></td><td class="sig-gpio">GPIO5</td><td>通用 IO</td><td>GPIO</td></tr>
+<tr><td class="num">15</td><td><span class="wire w-orange-white">橙/白</span></td><td class="sig-rsv">—</td><td>预留</td><td>N/C</td></tr>
+<tr><td class="num">16</td><td><span class="wire w-brown-white">棕/白</span></td><td class="sig-uart">RS-485_A</td><td>RS-485 V+</td><td>RS-485</td></tr>
+</table>
+
+<figure class="connector-fig">
+  <object type="image/svg+xml" data="../assets/connectors/slim_eth_rj45.svg" aria-label="Slim Ethernet RJ45" style="width:100%;max-width:1000px"></object>
+  <figcaption>CN: Slim · 以太网 · RJ45（8P8C，T568B 线序）。</figcaption>
+</figure>
+<h2>以太网（RJ45）</h2>
+<p>标准 RJ45（T568A 或 T568B），10/100/1000 BASE-T 自适应，支持 MDI/MDI-X。
+车规和工业部署建议用屏蔽型 RJ45（FTP/STP）以满足 EMC 预算。</p>
+<table class="dt">
+<tr><th class="num">Pin</th><th>信号（T568B）</th><th>GbE 对线</th></tr>
+<tr><td class="num">1</td><td>TX+ / BI_DA+</td><td>Pair A</td></tr>
+<tr><td class="num">2</td><td>TX− / BI_DA−</td><td>Pair A</td></tr>
+<tr><td class="num">3</td><td>RX+ / BI_DB+</td><td>Pair B</td></tr>
+<tr><td class="num">4</td><td>BI_DC+</td><td>Pair C</td></tr>
+<tr><td class="num">5</td><td>BI_DC−</td><td>Pair C</td></tr>
+<tr><td class="num">6</td><td>RX− / BI_DB−</td><td>Pair B</td></tr>
+<tr><td class="num">7</td><td>BI_DD+</td><td>Pair D</td></tr>
+<tr><td class="num">8</td><td>BI_DD−</td><td>Pair D</td></tr>
+</table>
+
+<h2>GNSS 与 GMSL 相机（Fakra）— 与 Standard 一致</h2>
+<p>GNSS 天线通过公头 Fakra（50 Ω）接入，由板端提供 5 V 偏置（≤100 mA）。GMSL2 相机使用 Z-coded Fakra，典型 12 V 供电，限流 600 mA。
+相机厂家标注的线长上限（如 15 cm）需要满足。</p>
+
+<h2>推荐对插连接器 / 线束</h2>
+<div class="callout">
+  <strong>客户线束建议（Slim）</strong>
+  按 Molex Micro-Fit 3.0 系列做线束，对插与板端一致。建议对插侧：
+  <ul class="note-list">
+    <li>电源（板端 3-pin <a href="https://www.molex.com/en-us/products/part-detail/436500300">43650-0300</a>）→ 用 Micro-Fit 3.0 母端外壳 + 压接端子（如 Molex 43645-0300 配 43030-xxxx 端子）。线径按电流预算选；典型 ~1 A @ 10 V 用 20 AWG 即可。</li>
+    <li>COM1（板端 12-pin 双排 <a href="https://www.molex.com/en-us/products/part-detail/430451200">43045-1200</a>）→ 配 43025-1200 系列母端 + 压接端子；CAN 与 UART 建议 24–22 AWG 双绞。</li>
+    <li>COM2（板端 16-pin 双排 <a href="https://www.molex.com/en-us/products/part-detail/430451600">43045-1600</a>）→ 配 43025-1600 系列母端 + 压接端子。</li>
+    <li>以太网 → 屏蔽 CAT5e 或更高；走线 &gt; 30 m 或 EMC 余量紧时用 CAT6。</li>
+    <li>GNSS / GMSL → Fakra-to-Fakra 线缆按天线和相机布置切；RF 线缆与 CAN/UART 线束分开走。</li>
+  </ul>
+  端子、外壳、卡扣的具体料号取决于每个客户线束厂的习惯，请按 Molex 官方 datasheet 与你们的线束厂确认。
+</div>
+
+<div class="callout warn">
+  <strong>信号完整性提醒</strong>
+  <ul class="note-list">
+    <li>CAN：双绞，总线两端 120 Ω 终端。</li>
+    <li>UART：远离电源线；PBx UART1 是 3.0 V TTL，可直连 3.3 V 主机。</li>
+    <li>PWR_OFF_SW（COM2 pin 3）：上电时保持高电平或配置为输入，避免误触发关机。</li>
+    <li>WAKE-UP（COM2 pin 12）：发短的上升沿脉冲唤醒，<em>不要</em>长时间拉高。</li>
+    <li>VCC5S_EXT（COM1/COM2 pin 1）是 PBx 的输出，<em>不要</em>接到主机 VCC。</li>
+  </ul>
+</div>
+
+<footer class="doc">
+  <span><a href="02_pinout_standard.html">&larr; Standard</a></span>
+  <span><a href="04_wiring_example_S100.html">下一页：接线示例 &rarr;</a></span>
+</footer>
+</div>
+</body>
+</html>

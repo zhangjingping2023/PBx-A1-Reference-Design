@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>07 · Calibration — PBx-A1 Reference Design (EN)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+/* interactive self-check styles */
+#self-check .cl-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:14px 0 18px;padding:12px 14px;background:#f1f7fb;border:1px solid #d8e6f1;border-radius:10px}
+#self-check .cl-snlabel{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#345}
+#self-check #cl-sn{padding:5px 9px;border:1px solid #cfd9e2;border-radius:6px;font:13px/1.3 -apple-system,Segoe UI,Roboto,Menlo,Consolas,monospace;min-width:160px}
+#self-check .cl-progress-pill{background:#0d8a5d;color:#fff;padding:5px 12px;border-radius:999px;font:600 12px/1 -apple-system,Segoe UI,Roboto,sans-serif}
+#self-check .cl-reset,#self-check .cl-print{background:#fff;border:1px solid #b8c5d2;color:#456;padding:5px 12px;border-radius:6px;font:600 12px/1 -apple-system,Segoe UI,Roboto,sans-serif;cursor:pointer}
+#self-check .cl-reset:hover,#self-check .cl-print:hover{background:#eaf0f5}
+#self-check table.dt tr td.cl-cell{width:42px;text-align:center;vertical-align:middle;padding:8px 6px}
+#self-check input.cl-cb{width:18px;height:18px;cursor:pointer;accent-color:#0d8a5d;margin:0;vertical-align:middle}
+#self-check tr.cl-done td{color:#9aa4ad}
+#self-check tr.cl-done td:nth-child(2){text-decoration:line-through;text-decoration-color:#9aa4ad}
+#self-check tr.cl-done td.cl-cell{text-decoration:none}
+#self-check tr.cl-done td strong,#self-check tr.cl-done td code,#self-check tr.cl-done td em{color:#aab2ba}
+@media print{
+  #self-check .cl-bar,#self-check .cl-reset,#self-check .cl-print{display:none}
+  #self-check input.cl-cb{transform:scale(1.2);accent-color:#000}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc">
+  <div class="crumbs"><a href="index.html">EN Index</a> &rsaquo; 07 · Calibration</div>
+  <h1>Sensor Calibration — Extrinsics, Coordinate Frames &amp; the Fixposition YAML</h1>
+  <div class="sub">The customer-facing methodology for calibrating PBx-A1: measure each sensor relative to IMU1 in CAD → lock the coordinate convention → write the Fixposition YAML → push to PBx → derive the robot URDF. <strong>Two worked examples</strong> are included end-to-end: ① an MP001 mower full-integration walk-through (PBX SN xf-a0e400) and ② a compact rugged-box build (PBX SN xf-a0dbd8) showing the minimum-delta YAML pattern. All files downloadable as a single ZIP.</div>
+</header>
+
+<nav class="navstrip">
+  <a href="index.html">Index</a>
+  <a href="01_product_overview.html">01 Overview</a>
+  <a href="02_pinout_standard.html">02 Standard</a>
+  <a href="03_pinout_slim.html">03 Slim</a>
+  <a href="04_wiring_example_S100.html">04 Wiring Example</a>
+  <a href="05_variant_comparison.html">05 Diff Summary</a>
+  <a href="06_workflow_steps.html">06 Steps</a>
+  <a class="current" href="07_calibration.html">07 Calibration</a>
+</nav>
+
+<h2>Before you measure anything — sensor placement matters</h2>
+<div class="callout">
+  <strong>Recommended placement (not mandatory) — the closer the sensors sit, the easier the calibration</strong>
+  <p style="margin:8px 0 4px">PBx-A1's back-end fuses GNSS / IMU / vision in tight coupling at the raw-measurement layer. The fusion error budget scales directly with sensor-to-sensor lever-arms and with how well those lever-arms are known. Where you have a free choice in the mechanical layout, follow this:</p>
+  <ul class="note-list">
+    <li><strong>Co-locate the IMU, the cameras and the LiDAR in one rigid cluster.</strong> Bolted to the same metallic structure plate, no flexible / damped mount in between. "Rigidly coupled" = first natural frequency of the cluster &gt; 200 Hz so it doesn't deform under typical vehicle vibration.</li>
+    <li><strong>IMU ↔ each camera centre ≤ 30 cm</strong>, ideally &lt; 15 cm. Short lever-arms shrink the rotation × translation cross-coupling that the auto-cal back-end has to disambiguate, so it converges in fewer kilometres.</li>
+    <li><strong>IMU ↔ LiDAR ≤ 50 cm and roughly co-planar (similar Z to the IMU).</strong> Sharing a horizontal plane means gravity-coupled IMU bias drift doesn't propagate as an apparent LiDAR-z drift, which is the hardest residual to detect by eye.</li>
+    <li><strong>No vibration-isolating mount between IMU and cameras / LiDAR.</strong> Anything that deflects differently under load destroys the rigid-body assumption that every extrinsic in the YAML rests on.</li>
+    <li><strong>Mechanical baseline ≥ 1 m for the two GNSS antennas</strong> — this is the only thing that wants to be <em>far apart</em>, for sub-degree heading. Aim for 4 m if you need sub-0.05°.</li>
+  </ul>
+  <p style="margin:6px 0 0"><strong>If you don't have a free choice</strong>: mount the PBx wherever the chassis allows — CAD measurement + Fixposition's on-road auto-cal will absorb the lever-arms. But if you can collapse IMU + cameras + LiDAR into one tight rigid cluster, the calibration work-load drops by an order of magnitude and the converged residuals shrink with it.</p>
+</div>
+
+<h2>The four extrinsics classes</h2>
+<table class="dt">
+<tr><th>Class</th><th>What you calibrate</th><th>How</th><th>Who provides</th></tr>
+<tr><td><strong>IMU1 ↔ each sensor</strong> (cam1 / cam2 / LiDAR / fisheye / ...)</td><td>SE(3) (rotation + translation) and time offset <code>dt</code> of each sensor relative to IMU1.</td><td>CAD measurement for initial values → Fixposition back-end auto-calibration converges on top (see "Auto-calibration" below).</td><td>Customer provides CAD initials + YAML; Fixposition refines online.</td></tr>
+<tr><td><strong>GNSS antennas</strong></td><td>Phase-centre position of each antenna relative to IMU1.</td><td>CAD measurement + <strong>physical re-measurement to mm</strong>. Baseline ≥ 1 m; 4 m for sub-0.05° heading.</td><td>Customer measures, enters via PBx web UI or YAML.</td></tr>
+<tr><td><strong>Wheel odometer</strong></td><td>Drive-wheel centre position relative to IMU1 + effective radius.</td><td>CAD + closed-loop drive test for radius auto-tune.</td><td>Customer enters via web UI or YAML.</td></tr>
+<tr><td><strong>IMU1 ↔ IMU2</strong></td><td>On-board fixed, factory value.</td><td>No customer action — Fixposition emits per PBX SN.</td><td>Fixposition.</td></tr>
+<tr><td><strong>Camera intrinsics</strong> (k / d / res)</td><td>pinhole / equidistant per GMSL2 camera lane.</td><td>From the camera vendor, paired with the PBx by SN.</td><td>Camera vendor → drop straight into YAML <code>cameras.CAMn.k/d</code>. <strong>The <code>dt</code> value is locked by Fixposition — do not edit.</strong></td></tr>
+</table>
+
+<h2>End-to-end workflow (follow in order)</h2>
+<figure class="connector-fig">
+  <object type="image/svg+xml" data="../assets/calibration/workflow.svg" aria-label="Calibration workflow" style="width:100%;max-width:1200px"></object>
+</figure>
+<div class="callout">
+  <strong>Example SN, but the data is real</strong>
+  Every YAML / URDF / CAD view / mm value / 4.87° board tilt / IMU1↔CAM/IMU2 phi-pos / nominal→actual transform on this page is <strong>taken from a real engineering platform (Pandag mower MP001) — the numbers are verified-correct</strong> and can be used as both a method and a data reference.
+  <ul class="note-list">
+    <li>Only one thing is a placeholder: the PBX serial number <code>xf-a0e400</code> and build tag <code>MP001</code>. <strong>Swap these for your actual PBX SN</strong> (sticker on the board / <code>metadata.uid</code> in the web UI).</li>
+    <li>For your own robot, substitute (x, y, z) and the board-mounting tilt with what you measure in your CAD, then re-run the nominal→actual formula. Structure and method are copy-paste safe.</li>
+    <li>The <code>dt</code> value (IMU↔CAM time offset) <strong>must not be customer-edited</strong> — it is locked per camera × PBX pairing and comes from Fixposition.</li>
+  </ul>
+</div>
+
+<h3>① Customer measures each sensor relative to IMU1 in CAD</h3>
+<p>Every extrinsic is expressed in the <strong>IMU1 body frame</strong> (the primary IMU chip position on the PBx is the origin). Measure each sensor's mounting point as (x, y, z) and orientation directly in your assembly CAD. The initial-value precision here determines whether Fixposition's auto-calibration converges — translation to cm-level is fine, orientation must be roughly right.</p>
+
+<h3>② Lock the coordinate convention <em>before</em> you measure</h3>
+<p>Left-hand vs right-hand, vehicle FLU vs IMU body, whether the board has a mounting tilt, whether PPS is aimed at ENU0 — <strong>resolve all of this on a whiteboard first, do not improvise while measuring</strong>. The Fixposition PBX solution-box documentation has the full convention — see <code>PBx-A1_Quick_Start_Guide.html</code> in the downloads. The Pandag MP001 convention used in this example:</p>
+<figure class="connector-fig">
+  <img src="../uploads/PBX-A1.jpg" alt="PBx-A1 product photo — red X reference marking on the lid + X/Y/Z axes label near the connector face" style="max-width:100%;width:100%">
+  <figcaption><strong>PBx-A1 coordinate-system reference</strong> — the red X printed on the top lid is the reference point; near the top edge of the connector face there's a small X/Y/Z axis label that defines the IMU body-frame orientation. A STEP file with the IMU-axis annotation is available — see the STEP downloads on the README.</figcaption>
+</figure>
+
+<figure class="connector-fig">
+  <img src="../uploads/calibration_example/softbank_fig15_velocity_centre_offset.png" alt="Vehicle-frame to VRTK offset (front + side view)" style="max-width:100%;width:100%">
+  <figcaption><strong>Vehicle-frame → VRTK offset</strong> (Softbank quick-start figure) — VRTK marked with the blue dashed circle; front view shows Y = −0.2 m, side view shows X = −2.4 m / Z = −0.5 m. These are exactly the numbers you measure in your CAD.</figcaption>
+</figure>
+
+<figure class="connector-fig">
+  <img src="../uploads/calibration_example/oem_board_install_photo.png" alt="Real OEM-board integration — IMU position marked with a red box" style="max-width:100%;width:100%">
+  <figcaption><strong>Real OEM-board integration</strong> — PBx board installed in the robot chassis; the red box labelled "imu" pinpoints the IMU chip, which is the origin for every extrinsic that follows. It matches the IMU marking you see in the STEP file.</figcaption>
+</figure>
+
+<h3>③ After measuring, mind the inclination — don't trust raw norms</h3>
+<p>A common error is to capture distance norms only and ignore the board-mounting tilt once it's bolted into the vehicle. The MP001 board sits with a <strong>+4.87° pitch</strong> (nose-up). Every nominal (vehicle-frame) coordinate must be rotated about IMU_X by Rx(+0.0850 rad) before being written into the YAML.</p>
+<p><strong>All 7 sensors — full nominal → actual transformation table</strong> (MP001 worked example, units mm). Formulas: <code>y' = 0.9964·y + 0.0849·z</code>, <code>z' = −0.0849·y + 0.9964·z</code>, <code>x' = x</code> (X is the rotation axis, unchanged).</p>
+<table class="dt" style="font-size:13px">
+<tr>
+  <th>sensor</th>
+  <th>nominal (x, y, z)</th>
+  <th>y' calculation</th>
+  <th>z' calculation</th>
+  <th>actual (x, y, z)</th>
+</tr>
+<tr>
+  <td>GNSS1 (vehicle right)</td>
+  <td>( 209.76,  192.44,  127.28)</td>
+  <td>191.75 + 10.81 = <strong>202.56</strong></td>
+  <td>−16.34 + 126.82 = <strong>110.48</strong></td>
+  <td>( 209.76,  202.56,  110.48)</td>
+</tr>
+<tr>
+  <td>GNSS2 (vehicle left)</td>
+  <td>(−191.24,  192.44,  127.28)</td>
+  <td>191.75 + 10.81 = <strong>202.56</strong></td>
+  <td>−16.34 + 126.82 = <strong>110.48</strong></td>
+  <td>(−191.24,  202.56,  110.48)</td>
+</tr>
+<tr>
+  <td>CAM1 (right eye)</td>
+  <td>(  91.76,  756.14,  139.19)</td>
+  <td>753.42 + 11.82 = <strong>765.24</strong></td>
+  <td>−64.20 + 138.69 = <strong>74.50</strong></td>
+  <td>(  91.76,  765.24,   74.50)</td>
+</tr>
+<tr>
+  <td>CAM2 (left eye)</td>
+  <td>( −73.24,  756.14,  139.19)</td>
+  <td>753.42 + 11.82 = <strong>765.24</strong></td>
+  <td>−64.20 + 138.69 = <strong>74.50</strong></td>
+  <td>( −73.24,  765.24,   74.50)</td>
+</tr>
+<tr>
+  <td>LiDAR</td>
+  <td>(   9.26,  698.93,  186.47)</td>
+  <td>696.41 + 15.83 = <strong>712.25</strong></td>
+  <td>−59.34 + 185.80 = <strong>126.46</strong></td>
+  <td>(   9.26,  712.25,  126.46)</td>
+</tr>
+<tr>
+  <td>FISHEYE (rear)</td>
+  <td>(   9.26, −106.73,   46.83)</td>
+  <td>−106.34 + 3.98 = <strong>−102.37</strong></td>
+  <td>9.06 + 46.66 = <strong>55.72</strong></td>
+  <td>(   9.26, −102.37,   55.72)</td>
+</tr>
+<tr>
+  <td>WS_CENTER (front-axle mid)</td>
+  <td>(   9.26,  839.15, −164.27)</td>
+  <td>836.13 + (−13.94) = <strong>822.19</strong></td>
+  <td>−71.24 + (−163.68) = <strong>−234.92</strong></td>
+  <td>(   9.26,  822.19, −234.92)</td>
+</tr>
+</table>
+<p style="margin-top:8px"><strong>Geometry self-check</strong> — GNSS baseline 209.76 − (−191.24) = 401.00 mm ✓ · stereo baseline 91.76 − (−73.24) = 165.00 mm ✓ · every sensor's X unchanged (rotation about IMU_X) ✓. One-liner re-check in Python: <code>import math; c,s = math.cos(math.radians(4.87)), math.sin(math.radians(4.87)); n2a = lambda x,y,z:(x, c*y+s*z, -s*y+c*z)</code>.</p>
+<div class="pcb-preview">
+  <figure>
+    <img src="../uploads/calibration_example/cad_right_view.jpg" alt="MP001 right-side view — 4.87° board mounting tilt visible">
+    <figcaption>Right-side view — the PBx-A1 (small box in the middle) sits at +4.87° relative to the vehicle frame; front and rear wheel diameters differ.</figcaption>
+  </figure>
+  <figure>
+    <img src="../uploads/calibration_example/cad_bottom_view.jpg" alt="MP001 bottom view — GNSS 401 mm baseline, stereo 165 mm baseline">
+    <figcaption>Bottom view — GNSS dual-antenna baseline 401 mm (209.76 + 191.24); stereo camera baseline 165 mm (91.76 + 73.24). Geometry self-check matches the YAML.</figcaption>
+  </figure>
+</div>
+
+<h3>④ Write the Fixposition YAML</h3>
+<p>This YAML is the <strong>single interface</strong> between the customer integration and Fixposition — what you hand over is what the PBx reads. Schema: Fixposition OEM standard yaml v2. The blocks that matter:</p>
+<figure class="connector-fig">
+  <object type="image/svg+xml" data="../assets/calibration/yaml_panel.svg" aria-label="Fixposition YAML example" style="width:100%;max-width:1200px"></object>
+  <figcaption>Core YAML structure — full file in "Reference downloads" below.</figcaption>
+</figure>
+
+<h3>⑤ The YAML covers IMU1 / IMU2 / CAM1 / CAM2 extrinsics + camera intrinsics</h3>
+<p>Three things to watch:</p>
+<ul>
+  <li><strong>Intrinsics come from the camera vendor</strong> (focal length k, distortion d, resolution res). In this build the vendor is Senuo (森云). The YAML carries a placeholder marked "<em>actual numbers to be requested from Senuo</em>". Overwrite <code>cameras.CAMn.k/d/res</code> — leave the rest alone.</li>
+  <li><strong>The <code>dt</code> value is Fixposition-locked</strong> — for a given camera × PBX pairing the dt is constant. <u>Do not edit it</u>; pull it from Fixposition.</li>
+  <li><strong>Four extrinsics in <code>tfs:</code></strong> — IMU1↔CAM1, IMU1↔CAM2, IMU2↔CAM1 (derived), IMU1↔VRTK (zero, see next step). Each entry has the four-piece form <code>ref / obj / dt / se3 (phi + pos)</code>.</li>
+</ul>
+
+<h3>⑥ Board-only integration: anchor everything at IMU1, leave VRTK → IMU1 = zero</h3>
+<p>If you're doing <strong>board-level integration</strong> (mount the OEM board directly into your enclosure rather than buying the assembled PBx box), strongly recommend setting <code>IMU1__VRTK</code> explicitly to all-zero:</p>
+<figure class="connector-fig">
+  <object type="image/svg+xml" data="../assets/calibration/frame_tree.svg" aria-label="Frame tree — IMU1 ≡ VRTK zero baseline" style="width:100%;max-width:1200px"></object>
+  <figcaption>Board-integration frame tree — IMU1 ≡ VRTK ≡ PBX origin; every extrinsic radiates from IMU1.</figcaption>
+</figure>
+<p>Why this matters:</p>
+<ul>
+  <li>✅ <strong>PBX origin ≡ IMU1 chip position ≡ VRTK reference</strong> — the three coincide.</li>
+  <li>✅ Every subsequent extrinsic is just "measure from IMU1 to your sensor". No mental gymnastics.</li>
+  <li>✅ The FP UI's POI, wheelspeed translation/rotation — all measured from IMU1.</li>
+  <li>✅ The URDF's <code>vrtk_link → sensor</code> uses exactly the same numbers.</li>
+  <li>❌ You do <em>not</em> need to compound the factory IMU1↔VRTK offset (~12.4 / 43.8 / 35.5 mm — the offset of the IMU chip relative to the board silkscreen calibration point). It is absorbed into the zero baseline and not separately maintained from here on.</li>
+</ul>
+
+<h3>⑦ IMU2 is candidate state — extrinsics come from Fixposition</h3>
+<p>The PBx board carries two IMU chips (IMU1 + IMU2). IMU2 is reserved for the future <em>array-of-IMUs</em> algorithm. <strong>For now IMU2 is candidate and not used by the solver.</strong> The <code>T_IMU1↔IMU2</code> transform is on-board fixed (factory value per PBX SN) and <u>Fixposition emits it directly</u> — the customer doesn't measure or calibrate it. The MP001 cascade:</p>
+<pre style="background:var(--code-bg);padding:12px;border-radius:6px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow:auto"># T_IMU2_CAM1 = inv(T_IMU1_IMU2) · T_IMU1_CAM1
+# T_IMU1_IMU2 board-fixed (SN xf-a0e400):
+#   t ≈ (+0.04594, +0.06562, -0.00803) m
+#   R ≈ rotation by π about axis (1, -1, 0)/√2</pre>
+
+<h3>⑧ Auto-calibration: camera intrinsics + cam-to-IMU <em>orientation</em> converge automatically <span class="tbd">full auto-cal (incl. translation) scheduled TBD</span></h3>
+<p>The Fixposition back-end auto-converges <strong>camera intrinsics</strong> (principal point, focal lengths, distortion) and <strong>cam-to-IMU rotation</strong> on the road. Give it a reasonable CAD initial and a few kilometres of driving — it lands.</p>
+<table class="dt">
+<tr><th>Quantity</th><th>Auto-calibrated today?</th><th>What the customer supplies</th></tr>
+<tr><td>Camera intrinsics (k / d / res)</td><td>✓ auto-cal</td><td>Vendor initial (e.g. Senuo)</td></tr>
+<tr><td>cam-to-IMU rotation</td><td>✓ auto-cal</td><td>CAD initial (just not wildly wrong — don't swap 90° vs 0°)</td></tr>
+<tr><td>cam-to-IMU translation</td><td>✗ not yet (TBD)</td><td>CAD measurement to cm — this number stays locked</td></tr>
+<tr><td>Stereo baseline</td><td>✗ not yet (TBD)</td><td>Bracket geometry + CAD measurement</td></tr>
+</table>
+<p style="margin-top:8px">"Rough is fine" refers to the <strong>orientation</strong> half only — translations must still come from a careful CAD measurement. Full auto-calibration (including translation) is <strong>scheduled for TBD release</strong>.</p>
+<div class="callout">
+  <strong>Verification procedure — confirming auto-calibration convergence</strong>
+  <ol class="note-list" style="margin:6px 0;padding-left:22px">
+    <li>Drive the vehicle / robot to an environment where <strong>RTK is fixed</strong> (open sky, stable RTK corrections).</li>
+    <li>Run for an extended period — order of several to tens of kilometres, exciting a representative motion mix (straight, turns, accel / decel, stops).</li>
+    <li>Read back the PBx extrinsics fields and confirm they have settled near the CAD initials and stopped drifting.</li>
+    <li>Export the final YAML and archive it; production-line builds lock to this set.</li>
+  </ol>
+</div>
+<figure class="connector-fig">
+  <img src="../uploads/calibration_example/townhall_camera_autocal.png" alt="Camera auto-calibration — can / can't yet" style="max-width:100%;width:100%">
+  <figcaption><strong>Camera auto-calibration status</strong> — intrinsics (principal point, focal lengths, distortion) and camera-to-IMU <em>orientation</em> auto-calibrate cleanly; camera <em>translations</em> / stereo baseline still need a decent CAD initial. Trajectory comparison shows post-auto-cal tight-coupling fusion.</figcaption>
+</figure>
+<figure class="connector-fig">
+  <img src="../uploads/calibration_example/townhall_gnss_fusion_improvements.png" alt="GNSS engine + tight-coupling fusion improvements" style="max-width:100%;width:100%">
+  <figcaption><strong>RTK-engine improvements + tight-coupling fusion before/now trajectories in an urban-canyon scenario</strong> — ~6 s to first fix, &gt; 99 % fixing rate; auto-cal and fusion improvements compounding.</figcaption>
+</figure>
+<p>See the bundled <code>fixposition_autocal_townhall_2026_05.pdf</code> — convergence curves, typical use cases, current limitations. <strong>Auto-calibration release is scheduled for TBD.</strong></p>
+
+<h3>⑨ GNSS antennas + wheelspeed — web UI <em>or</em> YAML</h3>
+<p>These two extrinsics can be entered either via YAML or directly via the PBx web UI. Production line picks whichever fits the workflow.</p>
+
+<h3>⑩ GNSS antenna extrinsics — mm precision, physical re-measurement mandatory</h3>
+<p>The GNSS antenna phase-centre positions are <strong>directly RTK-sensitive</strong>. After the CAD measurement, you <strong>must physically re-measure</strong> (tape / calipers / CMM — choose by accuracy budget). MP001 GNSS self-check: 209.76 + 191.24 = 401.00 mm ✓.</p>
+<div class="callout warn">
+  <strong>Customers — be careful at this step yourselves</strong>
+  Build consistency varies between manufacturers; the CAD nominal often differs from the as-built by several mm. A few mm of GNSS antenna error maps to tens of millidegrees of heading error, and RTK that won't fix is most often this. <strong>Measure when you can, double-check the math when you can.</strong>
+</div>
+
+<h3>⑪ All parameters are settable via the PBx API — production automation friendly</h3>
+<p>Hand-filling the web UI is only acceptable for bench work; serial production should drive the PBx via API. Fixposition exposes HTTP / gRPC endpoints for writing YAML and triggering calibration actions, which slots into an EOL automation rig.</p>
+
+<h3>⑫ Generate the URDF for your robot</h3>
+<p>Any serious robot integrator models the critical links in URDF — this step is mandatory. Derive the URDF / xacro from the YAML, treating <code>vrtk_link</code> as the mount point. The MP001 critical transform:</p>
+<figure class="connector-fig">
+  <object type="image/svg+xml" data="../assets/calibration/urdf_panel.svg" aria-label="URDF / xacro example" style="width:100%;max-width:1200px"></object>
+  <figcaption>Core URDF structure — the <code>vrtk_link → base_link</code> joint is the critical one; full file in the downloads section.</figcaption>
+</figure>
+<p>The stereo cameras' <code>FP_CAM1 / FP_CAM2</code> frames are published by the FP driver directly from the YAML — <strong>do not redeclare</strong> camera or <code>_optical</code> child frames in your URDF, you'll collide.</p>
+
+<h2>Scope of this page + a word of advice for full-stack integration</h2>
+<div class="callout warn">
+  <strong>This page only covers integration of the Fixposition PBx OEM board itself</strong>
+  The IMU1 / IMU2 / CAM1 / CAM2 / GNSS group on the PBx is already handled by Fixposition — you only need to feed in the CAD extrinsics and ship it.
+</div>
+<div class="callout bad">
+  <strong>But if you're architecting the customer's full sensor stack, that is where the real work lives</strong>
+  <ul class="note-list">
+    <li>A real vehicle / robot carries far more than the PBx group — LiDAR, mmWave radar, ultrasonics, other IMUs, wheelspeed, steering, additional camera arrays. <strong>Lock down the coordinate frame for every single one</strong>; do not paper over them.</li>
+    <li>Every sensor needs a <strong>careful extrinsics calibration</strong> — measure to mm where you can, run CMM where you must, capture targets where appropriate. Cutting corners here is paid back later on the customer's production line.</li>
+    <li>Even more important: the <strong>time-synchronisation architecture</strong> — who is the time master, who synchronises to whom, PPS / PTP / NTP / hardware trigger / software timestamp — draw the whole thing on one diagram, make it auditable.</li>
+    <li>The customer's perception of whether you are "reliable" is mostly a read on how meticulously you did this part. Lay out the extrinsics and the time-sync architecture transparently — the trust follows.</li>
+  </ul>
+  <strong>Rule of thumb</strong>: when a fusion stack fails to deliver, it nearly always dies on two things — <em>time-synchronisation</em> and <em>extrinsics</em>. The algorithms are usually fine.
+</div>
+
+<h2 id="ruggedbox-example">Worked example 2 · Compact rugged-box build (PBX SN <code>xf-a0dbd8</code>)</h2>
+<p>A second, deliberately compact engineering platform: PBx-A1 + GMSL2 stereo integrated into a single sealed enclosure. We include it as a <strong>minimum-delta YAML</strong> example — the only fields that differ from a freshly auto-calibrated source YAML are the IMU↔camera <em>translations</em>, because that&rsquo;s the only piece the back-end cannot yet auto-cal. This is the pattern to copy on any customer platform: <em>touch the minimum number of fields</em>.</p>
+
+<figure class="connector-fig">
+  <img src="../uploads/calibration_example2/ruggedbox_frame.png" alt="Rugged box CAD frame — top view shows 128.56 mm forward and 89.68 mm lateral camera spacing; side view shows the stereo head 23.5 mm above the PBx top plane" style="max-width:100%;width:100%">
+  <figcaption><strong>Rugged box CAD frame</strong> — top view: camera baseline 128.56 mm forward of IMU, 89.68 mm to either side; side view: stereo head sits 23.5 mm above the PBx top plane.</figcaption>
+</figure>
+
+<h3>The minimum-delta YAML pattern + the VRTK→IMU1 frame transform</h3>
+<p>FAEs naturally measure camera positions in the <strong>VRTK frame</strong> (the chassis / CAD frame), but the YAML wants them in the <strong>IMU1 body frame</strong>. Because <code>IMU1↔VRTK.phi = [0,0,0]</code> on this build, the transform is just a translation:</p>
+<p style="text-align:center;font:14px/1.5 Menlo,Consolas,monospace;background:#f4f7fa;padding:10px;border-radius:6px">IMU1→CAM<sub>n</sub> = IMU1→VRTK + VRTK→CAM<sub>n</sub></p>
+
+<p>For this build, <strong>only the IMU1↔CAM1 and IMU1↔CAM2 translations</strong> are CAD-locked. Everything else (intrinsics, orientations, <code>dt</code> time-offsets, chassis VRTK offset, board-fixed IMU2↔CAM1 cascade) carries over from the source YAML for SN <code>xf-a0dbd8</code> unchanged:</p>
+
+<pre style="background:#1e2530;color:#e8eaed;padding:14px 16px;border-radius:8px;overflow-x:auto;font:12.5px/1.55 Menlo,Consolas,monospace"><code># --- FAE-measured in the VRTK frame ---------------------------------
+VRTK -> CAM1  =  (+128.56, +89.68, +23.5)  mm    # CAM1 on +y side of VRTK
+VRTK -> CAM2  =  (+128.56, -89.68, +23.5)  mm    # CAM2 on -y side of VRTK
+IMU1 -> VRTK  =  (-12.4,   +43.8,  +35.5)  mm    # carried from source YAML (phi=0)
+
+# --- Transform to IMU1 frame (additive, phi=0) ----------------------
+IMU1 -> CAM1  =  IMU1->VRTK + VRTK->CAM1  =  (+116.16, +133.48, +59.00) mm
+IMU1 -> CAM2  =  IMU1->VRTK + VRTK->CAM2  =  (+116.16,  -45.88, +59.00) mm
+
+# --- What goes into the YAML (IMU1 frame, metres) -------------------
+IMU1__CAM1.pos:  [ 0.11616,  0.13348,  0.0590 ]
+IMU1__CAM2.pos:  [ 0.11616, -0.04588,  0.0590 ]
+
+# --- Everything else carried over from xf-a0dbd8 source YAML --------
+#   metadata.uid          = xf-a0dbd8                       (this PBx's SN)
+#   cameras.CAM*.k/d/res                                    (intrinsics from auto-cal)
+#   tfs.IMU1__CAM*.phi                                      (Euler from orientation auto-cal)
+#   tfs.IMU*__*.dt                                          (locked per cam x PBX pairing)
+#   tfs.IMU1__VRTK.pos    = [-0.0124, 0.0438, 0.0355]       (chassis offset)
+#   tfs.IMU2__CAM1                                          (board-fixed cascade)
+</code></pre>
+
+<div class="callout">
+  <strong>Geometry sanity check</strong>
+  <ul class="note-list">
+    <li><strong>Stereo baseline preserved through the transform</strong>: |0.13348 − (−0.04588)| = <strong>179.36 mm</strong>, same as |+89.68 − (−89.68)| in VRTK. Translation doesn't change relative geometry — good first-line check the transform was applied correctly.</li>
+    <li><strong>Cross-check against source YAML</strong>: the source (freshly auto-calibrated) gives CAM1 ≈ (0.12036, 0.13826, 0.01352) and CAM2 ≈ (0.12042, −0.04202, 0.01290) — our CAD-locked numbers agree to within ~5 mm on every axis. Auto-cal and CAD telling the same story is the strongest sanity check there is.</li>
+    <li><strong>Compact lever-arm</strong> (≈ 140–190 mm IMU↔camera centre) — small rotation × translation cross-coupling, fast auto-cal convergence, low residuals. Compare to MP001 above (~760 mm lever-arm) for the opposite extreme.</li>
+    <li>This CAD does not show a board-mounting tilt; if a tilt is added later in the chassis mount, re-rotate <em>after</em> the VRTK→IMU1 step per the Rx formula in step ③.</li>
+  </ul>
+</div>
+
+<div class="callout warn">
+  <strong>Calibration acceptance for this SN</strong>
+  Upload <code>ruggedbox_extrinsics_example.yaml</code> to <code>xf-a0dbd8</code>, drive in an open-sky RTK-fixed location for a few km (straights + turns + accel / decel), then read back the converged extrinsics from the PBx web UI. Converged values should land within a few cm + a few degrees of the CAD-locked numbers above, AND within a few mm of the source-YAML numbers; if not, recheck the CAD, the VRTK→IMU1 transform, or the auto-cal log.
+</div>
+
+<div class="callout">
+  <strong>MP001 mower vs. rugged box — what to copy from which</strong>
+  <ul class="note-list">
+    <li><strong>From MP001 (above)</strong>: the full <em>methodology</em> — coordinate convention, board-tilt Rx transform, 7-sensor nominal→actual table, GNSS + wheel-odo + URDF integration, customer self-check.</li>
+    <li><strong>From the rugged box</strong>: the <em>minimum-delta YAML pattern</em> — auto-calibrate first, then edit only the IMU↔camera translations against CAD, leave every other field untouched.</li>
+    <li>On any new customer platform: take the methodology from MP001, take the YAML pattern from the rugged box.</li>
+  </ul>
+</div>
+
+<h2 id="self-check-h">Customer self-check checklist</h2>
+<p>Tick this list line by line — it intercepts about 90 % of the "numbers look right but the fusion won't converge" support tickets. Run it once per shipped unit. <strong>The boxes below are interactive</strong> — click to tick, your progress is saved locally in your browser per PBX SN tag.</p>
+
+<div id="self-check" data-storage="pbx-07-en">
+<div class="cl-bar">
+  <label class="cl-snlabel">PBX SN tag <input type="text" id="cl-sn" placeholder="e.g. xf-a0e400" autocomplete="off"></label>
+  <span id="cl-progress" class="cl-progress-pill">0 / 0 ticked</span>
+  <button type="button" id="cl-reset" class="cl-reset">Reset</button>
+  <button type="button" id="cl-print" class="cl-print">Print as PDF</button>
+</div>
+
+<h3>① Coordinate system</h3>
+<table class="dt">
+<tr><th style="width:42px">☐</th><th>Check</th></tr>
+<tr><td class="center">☐</td><td>LH vs RH choice explicitly written down on a whiteboard / doc — not done in your head.</td></tr>
+<tr><td class="center">☐</td><td>IMU body frame (X/Y/Z) drawn against the vehicle FLU frame on the same page.</td></tr>
+<tr><td class="center">☐</td><td>PBx STEP file (with IMU axes marking) opened in CAD to verify the orientation matches.</td></tr>
+<tr><td class="center">☐</td><td><strong>Mounting tilt</strong> of the PBx once bolted into the vehicle has been recorded (pitch / roll / yaw).</td></tr>
+</table>
+
+<h3>② CAD measurement + physical re-check</h3>
+<table class="dt">
+<tr><th style="width:42px">☐</th><th>Check</th></tr>
+<tr><td class="center">☐</td><td>Every sensor position is measured <strong>from IMU1</strong> — not from PCB corner, not from enclosure wall.</td></tr>
+<tr><td class="center">☐</td><td>GNSS antenna positions physically re-measured with tape / calipers / CMM (CAD nominal vs as-built ≤ 2 mm).</td></tr>
+<tr><td class="center">☐</td><td>GNSS baseline self-check: <code>|gnss1_y − gnss2_y|</code> matches CAD (e.g. 401 mm for the worked example).</td></tr>
+<tr><td class="center">☐</td><td>Stereo baseline self-check: <code>|cam1_x − cam2_x|</code> matches CAD (165 mm in the worked example).</td></tr>
+<tr><td class="center">☐</td><td>Wheel radius validated by a <strong>closed-loop drive</strong>, not just trusted from nominal.</td></tr>
+</table>
+
+<h3>③ Nominal → Actual transformation</h3>
+<table class="dt">
+<tr><th style="width:42px">☐</th><th>Check</th></tr>
+<tr><td class="center">☐</td><td>Every vehicle-frame nominal has been rotated by Rx(mounting tilt) — no raw nominal written into YAML.</td></tr>
+<tr><td class="center">☐</td><td>X is invariant (when rotating about IMU_X) — verify first column = nominal x for every row.</td></tr>
+<tr><td class="center">☐</td><td>Re-compute 1-2 rows in Python (y' = c·y + s·z, z' = −s·y + c·z) and confirm.</td></tr>
+<tr><td class="center">☐</td><td>Sanity check: with nose-up board tilt, forward points should land at <em>more negative</em> actual z than nominal z.</td></tr>
+</table>
+
+<h3>④ YAML file</h3>
+<table class="dt">
+<tr><th style="width:42px">☐</th><th>Check</th></tr>
+<tr><td class="center">☐</td><td><code>metadata.uid</code> exactly matches the printed PBx serial number.</td></tr>
+<tr><td class="center">☐</td><td><code>metadata.timestamp_iso</code> is the real calibration time, not the template stamp.</td></tr>
+<tr><td class="center">☐</td><td>All four <code>tfs:</code> entries present (IMU1_VRTK, IMU1_CAM1, IMU1_CAM2, IMU2_CAM1).</td></tr>
+<tr><td class="center">☐</td><td>Board-integration: <code>IMU1__VRTK</code> phi and pos are both <code>[0.0, 0.0, 0.0]</code>.</td></tr>
+<tr><td class="center">☐</td><td>Every <code>dt</code> value taken from Fixposition (per camera × PBX pairing) — <strong>never invented</strong>.</td></tr>
+<tr><td class="center">☐</td><td>Camera <code>k / d / res</code> filled from the actual vendor (e.g. Senuo), not the placeholder.</td></tr>
+<tr><td class="center">☐</td><td>Units checked: translation in <strong>metres</strong>, rotation in <strong>radians</strong>.</td></tr>
+<tr><td class="center">☐</td><td>Syntax linted (yamllint or <code>python -c "import yaml; yaml.safe_load(open(...))"</code>).</td></tr>
+</table>
+
+<h3>⑤ Push to PBx + auto-cal convergence</h3>
+<table class="dt">
+<tr><th style="width:42px">☐</th><th>Check</th></tr>
+<tr><td class="center">☐</td><td>After upload, PBx web UI shows <code>calibrated: true</code> and metadata fields read back correctly.</td></tr>
+<tr><td class="center">☐</td><td>Vehicle / robot driven to an environment with <strong>RTK fixed</strong> (open sky, fix rate &gt; 95 %).</td></tr>
+<tr><td class="center">☐</td><td>Drive ran for <strong>≥ several kilometres</strong> of representative motion (straight + turns + accel / decel + stops).</td></tr>
+<tr><td class="center">☐</td><td>PBx-read-back extrinsics have stopped drifting over the last N epochs — converged.</td></tr>
+<tr><td class="center">☐</td><td>Converged extrinsics differ from CAD initials by <strong>at most a few cm + a few degrees</strong> (large delta = bad CAD or bad local minimum).</td></tr>
+<tr><td class="center">☐</td><td>Converged YAML <strong>exported and archived</strong> — together with the PBX SN and the drive rosbag.</td></tr>
+</table>
+
+<h3>⑥ URDF</h3>
+<table class="dt">
+<tr><th style="width:42px">☐</th><th>Check</th></tr>
+<tr><td class="center">☐</td><td><code>vrtk_link → base_link</code> joint xyz/rpy matches the YAML-derived actual numbers.</td></tr>
+<tr><td class="center">☐</td><td>No <code>FP_CAM1 / FP_CAM2 / FP_VRTK / FP_IMUH</code> frame declared in URDF — the FP driver publishes them.</td></tr>
+<tr><td class="center">☐</td><td>Launch file has <code>static_transform_publisher odom → vrtk_link identity</code> to graft the FP subtree.</td></tr>
+<tr><td class="center">☐</td><td>URDF self-check numbers (baselines, translation sums, norms) match the YAML.</td></tr>
+</table>
+
+<h3>⑦ Full-stack integration (beyond the PBx)</h3>
+<table class="dt">
+<tr><th style="width:42px">☐</th><th>Check</th></tr>
+<tr><td class="center">☐</td><td><strong>Every</strong> sensor in the vehicle / robot has a documented coordinate frame — not just the PBx group.</td></tr>
+<tr><td class="center">☐</td><td>Every sensor has an extrinsics calibration + acceptance record (residuals, target capture set, etc.).</td></tr>
+<tr><td class="center">☐</td><td><strong>One single auditable diagram</strong> of the time-sync architecture exists: who is the time master, who synchronises to whom, via which mechanism (PPS / PTP / NTP / hardware trigger / soft timestamp).</td></tr>
+<tr><td class="center">☐</td><td>That diagram is auditable — any timing-related bug can be traced to a specific link on it.</td></tr>
+<tr><td class="center">☐</td><td>All calibration files + time-sync diagram + install records are archived under the PBX SN's directory for later RMA / support replay.</td></tr>
+</table>
+
+<div class="callout warn">
+  <strong>Final word</strong>
+  If any single box above can't be ticked, do not push to production. This list itself is your "reliable engineer" evidence — customers respect a calibration that survives a line-by-line tick of this checklist.
+</div>
+</div><!-- /#self-check -->
+
+<h2>Reference downloads</h2>
+<p>Every file referenced on this page — the real-world MP001 YAML, the companion URDF, the CAD views, the auto-calibration town-hall PDF, and the Fixposition Softbank-edition quick-start (useful as a coordinate-convention reference). One-click ZIP at the bottom.</p>
+
+<div class="cards" id="calib-downloads">
+  <button type="button" class="dl-card" data-src="../uploads/calibration_example2/ruggedbox_extrinsics_example.yaml" data-filename="ruggedbox_extrinsics_example.yaml">
+    <span class="dl-badge" style="background:#fef3e0;color:#a76200">YAML · rugged box (SN xf-a0dbd8)</span>
+    <div class="dl-title">ruggedbox_extrinsics_example.yaml <span class="dl-arrow">&darr;</span></div>
+    <div class="dl-meta">Worked example 2 · minimum-delta YAML — only IMU↔camera translations re-locked against CAD; every other field carried from the source. Drop-in for SN xf-a0dbd8.</div>
+    <span class="dl-status">Click to download</span><span class="dl-progress"></span>
+  </button>
+
+  <button type="button" class="dl-card" data-src="../uploads/calibration_example2/ruggedbox_frame.png" data-filename="ruggedbox_frame.png">
+    <span class="dl-badge" style="background:#fff7e0;color:#8a6300">CAD · rugged box frame</span>
+    <div class="dl-title">ruggedbox_frame.png <span class="dl-arrow">&darr;</span></div>
+    <div class="dl-meta">Worked example 2 · rugged-box CAD — 128.56 / 89.68 / 23.5 mm dimensions used to lock the IMU↔camera lever-arms.</div>
+    <span class="dl-status">Click to download</span><span class="dl-progress"></span>
+  </button>
+
+  <button type="button" class="dl-card" data-src="../uploads/calibration_example/pbx_extrinsics_example.yaml" data-filename="pbx_extrinsics_example.yaml">
+    <span class="dl-badge" style="background:#e7f6ee;color:#0d8a5d">YAML · Fixposition v2</span>
+    <div class="dl-title">pbx_extrinsics_example.yaml <span class="dl-arrow">&darr;</span></div>
+    <div class="dl-meta">Production-grade calibration YAML (worked example from a real mower build) — coordinate convention, nominal↔actual formulas, IMU1↔CAM1/CAM2/IMU2 extrinsics, intrinsics placeholder, geometry self-check.</div>
+    <span class="dl-status">Click to download</span><span class="dl-progress"></span>
+  </button>
+
+  <button type="button" class="dl-card" data-src="../uploads/calibration_example/robot_urdf_example.urdf.xacro" data-filename="robot_urdf_example.urdf.xacro">
+    <span class="dl-badge" style="background:#eaf2ff;color:#1c5fbf">URDF · xacro</span>
+    <div class="dl-title">robot_urdf_example.urdf.xacro <span class="dl-arrow">&darr;</span></div>
+    <div class="dl-meta">Companion URDF — base_link at the front axle; vrtk_link mounts the PBx; list of FP-driver-published frames.</div>
+    <span class="dl-status">Click to download</span><span class="dl-progress"></span>
+  </button>
+
+  <button type="button" class="dl-card" data-src="../uploads/calibration_example/cad_right_view.jpg" data-filename="cad_right_view.jpg">
+    <span class="dl-badge" style="background:#fff7e0;color:#8a6300">CAD · right view</span>
+    <div class="dl-title">cad_right_view.jpg <span class="dl-arrow">&darr;</span></div>
+    <div class="dl-meta">Worked-example right-side projection — the 4.87° board mounting tilt is visible.</div>
+    <span class="dl-status">Click to download</span><span class="dl-progress"></span>
+  </button>
+
+  <button type="button" class="dl-card" data-src="../uploads/calibration_example/cad_bottom_view.jpg" data-filename="cad_bottom_view.jpg">
+    <span class="dl-badge" style="background:#fff7e0;color:#8a6300">CAD · bottom view</span>
+    <div class="dl-title">cad_bottom_view.jpg <span class="dl-arrow">&darr;</span></div>
+    <div class="dl-meta">Worked-example bottom view — GNSS 401 mm baseline, stereo 165 mm baseline, per-sensor mm callouts to IMU1.</div>
+    <span class="dl-status">Click to download</span><span class="dl-progress"></span>
+  </button>
+
+  <button type="button" class="dl-card" data-src="../uploads/calibration_example/fixposition_autocal_townhall_2026_05.pdf" data-filename="fixposition_autocal_townhall_2026_05.pdf">
+    <span class="dl-badge" style="background:#f4e8ff;color:#7a3eb1">PDF · auto-cal deck</span>
+    <div class="dl-title">fixposition_autocal_townhall_2026_05.pdf <span class="dl-arrow">&darr;</span></div>
+    <div class="dl-meta">Fixposition 2026-05 town-hall — auto-calibration convergence curves, typical use cases, current limitations.</div>
+    <span class="dl-status">Click to download</span><span class="dl-progress"></span>
+  </button>
+
+  <button type="button" class="dl-card" data-src="../uploads/calibration_example/PBx-A1_Quick_Start_Guide.html" data-filename="PBx-A1_Quick_Start_Guide.html">
+    <span class="dl-badge" style="background:#e0f4ff;color:#0a5a8a">HTML · coord reference</span>
+    <div class="dl-title">PBx-A1_Quick_Start_Guide.html <span class="dl-arrow">&darr;</span></div>
+    <div class="dl-meta">Fixposition official coordinate-convention reference — useful for LH/RH, IMU body, ENU0 lookups.</div>
+    <span class="dl-status">Click to download</span><span class="dl-progress"></span>
+  </button>
+</div>
+
+<button id="dl-all" type="button" style="margin-top:16px;padding:12px 22px;border:none;border-radius:10px;background:linear-gradient(135deg,#0d8a5d,#0f6f4d);color:#fff;font:600 14px/1 -apple-system,Segoe UI,Roboto,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(13,138,93,0.3)">
+  &darr; Download all calibration references as ZIP
+</button>
+<span id="dl-all-status" style="margin-left:12px;font-size:13px;color:var(--muted)"></span>
+
+<footer class="doc">
+  <span><a href="06_workflow_steps.html">&larr; Workflow steps</a></span>
+  <span><a href="index.html">Back to index &rarr;</a></span>
+</footer>
+</div>
+
+<script>
+(function(){
+  function fmtBytes(n){ if(!isFinite(n)) return ''; if(n>1e6) return (n/1e6).toFixed(1)+' MB'; if(n>1e3) return (n/1e3).toFixed(0)+' KB'; return n+' B'; }
+  function setStatus(card, msg){ var s=card.querySelector('.dl-status'); if(s) s.textContent=msg; }
+  function setProgress(card, pct){ var p=card.querySelector('.dl-progress'); if(p) p.style.width=Math.max(0,Math.min(100,pct))+'%'; }
+  document.querySelectorAll('#calib-downloads .dl-card').forEach(function(card){
+    card.addEventListener('click', function(e){
+      e.preventDefault();
+      if(card.classList.contains('is-loading')) return;
+      var src = card.getAttribute('data-src');
+      var fname = card.getAttribute('data-filename') || decodeURIComponent(src.split('/').pop());
+      card.classList.remove('is-done'); card.classList.add('is-loading');
+      setStatus(card,'Downloading…'); setProgress(card,5);
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', src, true); xhr.responseType = 'blob';
+      xhr.onprogress = function(ev){
+        if(ev.lengthComputable){
+          setProgress(card, (ev.loaded/ev.total)*95+5);
+          setStatus(card,'Downloading… '+fmtBytes(ev.loaded)+' / '+fmtBytes(ev.total));
+        }
+      };
+      xhr.onload = function(){
+        if(xhr.status!==200 && xhr.status!==0){
+          card.classList.remove('is-loading');
+          setStatus(card,'Not yet uploaded (HTTP '+xhr.status+')'); setProgress(card,0); return;
+        }
+        var url = URL.createObjectURL(xhr.response);
+        var a = document.createElement('a'); a.href = url; a.download = fname;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+        card.classList.remove('is-loading'); card.classList.add('is-done');
+        setStatus(card,'✓ Saved · '+fmtBytes(xhr.response.size));
+        setProgress(card,100);
+        setTimeout(function(){
+          card.classList.remove('is-done'); setStatus(card,'Click to download'); setProgress(card,0);
+        }, 4000);
+      };
+      xhr.onerror = function(){
+        card.classList.remove('is-loading'); setStatus(card,'File not present yet — drop it into uploads/calibration_example/'); setProgress(card,0);
+      };
+      xhr.send();
+    });
+  });
+
+  document.getElementById('dl-all').addEventListener('click', async function(){
+    var btn = this; var status = document.getElementById('dl-all-status');
+    if(typeof JSZip === 'undefined'){ status.textContent = 'JSZip failed to load (offline?). Use individual downloads.'; return; }
+    btn.disabled = true; btn.style.opacity = 0.6;
+    status.textContent = 'Bundling…';
+    var files = Array.from(document.querySelectorAll('#calib-downloads .dl-card')).map(function(c){
+      return { src: c.getAttribute('data-src'), name: c.getAttribute('data-filename') };
+    });
+    var zip = new JSZip(); var ok = 0, missing = [];
+    for(var i=0; i<files.length; i++){
+      status.textContent = 'Bundling ' + (i+1) + ' / ' + files.length + ' (' + files[i].name + ')';
+      try {
+        var resp = await fetch(files[i].src);
+        if(!resp.ok && resp.status !== 0){ missing.push(files[i].name); continue; }
+        var blob = await resp.blob(); zip.file(files[i].name, blob); ok++;
+      } catch(err){ missing.push(files[i].name); }
+    }
+    if(ok === 0){
+      status.textContent = 'No files yet — drop them into uploads/calibration_example/.';
+      btn.disabled = false; btn.style.opacity = 1; return;
+    }
+    status.textContent = 'Compressing…';
+    var zipBlob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+    var url = URL.createObjectURL(zipBlob);
+    var a = document.createElement('a'); a.href = url; a.download = 'PBx-A1_calibration_reference.zip';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+    status.textContent = '✓ Downloaded ' + ok + ' files' + (missing.length ? ' · ' + missing.length + ' missing: ' + missing.join(', ') : '');
+    btn.disabled = false; btn.style.opacity = 1;
+  });
+})();
+
+/* === Interactive self-check checklist === */
+(function(){
+  var root = document.getElementById('self-check');
+  if(!root) return;
+  var BASE = root.getAttribute('data-storage') || 'pbx-07';
+  var sn = '';
+  var snInput = root.querySelector('#cl-sn');
+  var progressEl = root.querySelector('#cl-progress');
+  var resetBtn = root.querySelector('#cl-reset');
+  var printBtn = root.querySelector('#cl-print');
+
+  function storageKey(){ return BASE + ':' + (sn || 'default'); }
+  function load(){ try{ return JSON.parse(localStorage.getItem(storageKey()) || '{}'); }catch(e){ return {}; } }
+  function save(s){ try{ localStorage.setItem(storageKey(), JSON.stringify(s)); }catch(e){} }
+  function loadSN(){ try{ return localStorage.getItem(BASE+':__sn__') || ''; }catch(e){ return ''; } }
+  function saveSN(v){ try{ localStorage.setItem(BASE+':__sn__', v); }catch(e){} }
+
+  // 1) Replace every ☐ cell in the checklist tables with a checkbox
+  var cells = root.querySelectorAll('table.dt td');
+  var idx = 0;
+  cells.forEach(function(td){
+    var t = (td.textContent || '').trim();
+    if(t === '☐' || t === '☑'){
+      td.classList.add('cl-cell');
+      td.textContent = '';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.className = 'cl-cb';
+      cb.dataset.idx = String(idx++);
+      td.appendChild(cb);
+    }
+  });
+
+  // Header cells with ☐ become a check mark column header
+  root.querySelectorAll('table.dt th').forEach(function(th){
+    if((th.textContent || '').trim() === '☐') th.textContent = '✓';
+  });
+
+  function applyState(){
+    var s = load();
+    var checks = root.querySelectorAll('input.cl-cb');
+    var done = 0;
+    checks.forEach(function(cb){
+      var k = cb.dataset.idx;
+      var v = !!s[k];
+      cb.checked = v;
+      var tr = cb.closest('tr');
+      if(tr) tr.classList.toggle('cl-done', v);
+      if(v) done++;
+    });
+    if(progressEl) progressEl.textContent = done + ' / ' + checks.length + ' ticked';
+  }
+
+  root.addEventListener('change', function(ev){
+    var cb = ev.target;
+    if(!(cb instanceof HTMLInputElement) || !cb.classList.contains('cl-cb')) return;
+    var s = load();
+    s[cb.dataset.idx] = cb.checked;
+    save(s);
+    applyState();
+  });
+
+  if(snInput){
+    sn = loadSN();
+    snInput.value = sn;
+    snInput.addEventListener('input', function(){
+      sn = snInput.value.trim();
+      saveSN(sn);
+      applyState();
+    });
+  }
+
+  if(resetBtn){
+    resetBtn.addEventListener('click', function(){
+      if(!confirm('Clear every tick on this checklist for SN "' + (sn||'default') + '"?')) return;
+      try{ localStorage.removeItem(storageKey()); }catch(e){}
+      applyState();
+    });
+  }
+
+  if(printBtn){
+    printBtn.addEventListener('click', function(){ window.print(); });
+  }
+
+  applyState();
+})();
+</script>
+</body>
+</html>
